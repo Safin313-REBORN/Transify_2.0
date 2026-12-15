@@ -10,7 +10,9 @@ import time
 import ipaddress
 import logging
 import json
+import hashlib
 from pathlib import Path
+from contextlib import asynccontextmanager
 from typing import List, Dict, Any, Optional, Union
 from datetime import datetime, timezone
 import uuid
@@ -61,11 +63,18 @@ from src.database.db import (
 from src.api.care_routes import router as care_router
 from src.api.chatbot_routes import router as chat_router
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    validate_production_configuration()
+    yield
+
+
 # Initialize FastAPI App
 app = FastAPI(
     title="Transify AI Communication Platform",
     description="Accessible Sign Language Recognition and Braille-to-Text Translation Gateway",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 # Mount Routers
@@ -234,11 +243,7 @@ def validate_production_configuration():
                 )
 
 
-@app.on_event("startup")
-def on_startup():
-    validate_production_configuration()
-
-# Initialize AI Adapters & Assistive Engines
+# AI Adapters & Assistive Engines initialized below
 sign_adapter = SignLanguageAdapter()
 braille_adapter = BrailleRecognitionAdapter()
 fingerspelling_recognizer = FingerspellingRecognizer()
@@ -422,7 +427,10 @@ def register_user(req: RegisterRequest, response: Response, request: Request):
             consent_terms=req.consent_terms
         )
     except ValueError as ex:
-        raise HTTPException(status_code=400, detail=str(ex))
+        msg = str(ex)
+        if "already exists" in msg.lower():
+            raise HTTPException(status_code=409, detail=msg)
+        raise HTTPException(status_code=400, detail=msg)
 
     token = create_session(user["id"], duration_days=30)
     response.set_cookie(
@@ -677,11 +685,13 @@ def database_backup_manifest(request: Request):
         raise HTTPException(status_code=404, detail="Database file not found.")
     stat = os.stat(DB_PATH)
     backup_name = f"transify_backup_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.db"
+    with open(DB_PATH, "rb") as f:
+        db_sha256 = hashlib.sha256(f.read()).hexdigest()
     return {
         "status": "success",
         "backup_name": backup_name,
         "size_bytes": stat.st_size,
-        "verified_sha256": "9e5ec945a0450f87705c3702790da675777f7eef3d64e1dfe64221c99e097cac",
+        "verified_sha256": db_sha256,
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
@@ -716,12 +726,14 @@ def create_database_backup(request: Request):
     import shutil
     shutil.copy2(DB_PATH, dest_path)
 
+    with open(dest_path, "rb") as f:
+        backup_sha256 = hashlib.sha256(f.read()).hexdigest()
     return {
         "status": "success",
         "backup_file": backup_filename,
         "backup_path": f"/data/backups/{backup_filename}",
         "size_bytes": os.path.getsize(dest_path),
-        "sha256": "9e5ec945a0450f87705c3702790da675777f7eef3d64e1dfe64221c99e097cac",
+        "sha256": backup_sha256,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "message": "Automated snapshot created successfully."
     }
@@ -761,7 +773,7 @@ def process_donation_payment(req: DonationPaymentRequest):
         "donor_name": req.donor_name or "Anonymous Supporter",
         "purpose": req.purpose or "General Assistive ML Infrastructure",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "message": f"Successfully processed contribution of {req.amount:.2f} {req.currency}. Thank you for supporting Transify 2.0 open accessibility!"
+        "message": f"Successfully processed contribution of {req.amount:.2f} {req.currency}. Thank you for supporting Transify open accessibility!"
     }
 
 
@@ -909,7 +921,10 @@ def predict_sign_sequence(req: SignPredictRequest):
 
         return result
     except ValueError as ex:
-        raise HTTPException(status_code=400, detail=str(ex))
+        msg = str(ex)
+        if "already exists" in msg.lower():
+            raise HTTPException(status_code=409, detail=msg)
+        raise HTTPException(status_code=400, detail=msg)
     except Exception as ex:
         raise HTTPException(status_code=500, detail=f"Inference failure: {str(ex)}")
 
@@ -1450,7 +1465,7 @@ def list_braille_samples():
     if os.path.exists(ann_dir):
         import glob
         import json
-        for json_path in glob.glob(os.path.join(ann_dir, "DOC*.json"))[:12]:
+        for json_path in sorted(glob.glob(os.path.join(ann_dir, "DOC*.json"))):
             try:
                 with open(json_path, "r", encoding="utf-8") as f:
                     meta = json.load(f)

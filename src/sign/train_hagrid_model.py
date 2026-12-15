@@ -269,7 +269,7 @@ def train_and_export():
 
     X_list = []
     y_list = []
-    samples_per_class = 500
+    samples_per_class = 800
 
     for c_name in HAGRID_CLASS_NAMES:
         base_hand = generate_base_hand(c_name)
@@ -286,8 +286,8 @@ def train_and_export():
 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
-    logger.info("Training Random Forest Classifier (100 estimators, max_depth=16)...")
-    clf = RandomForestClassifier(n_estimators=100, max_depth=16, random_state=42, n_jobs=-1)
+    logger.info("Training Random Forest Classifier (150 estimators, max_depth=20)...")
+    clf = RandomForestClassifier(n_estimators=150, max_depth=20, random_state=42, n_jobs=-1)
     clf.fit(X_train, y_train)
 
     y_pred = clf.predict(X_test)

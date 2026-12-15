@@ -84,6 +84,7 @@ src/frontend/static/card-braille-clean.png
 src/frontend/static/target_crop_exact.png
 
 # Databases
+data/backups/
 *.db-journal
 *.db-wal
 *.db-shm

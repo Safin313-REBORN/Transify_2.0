@@ -81,12 +81,12 @@ class SignLanguageAdapter:
         if not self.mcp_resolver.is_low_confidence(raw_conf):
             engine_info = {
                 "engine": "LOCAL_CUSTOM_MODEL",
-                "source": "SignFrame AI Custom Model (>= 98% Confidence)",
+                "source": "SignFrame AI Custom Model",
                 "is_fallback": False,
                 "confidence": raw_conf,
                 "threshold": self.mcp_resolver.threshold,
-                "badge": "SignFrame AI Model (>= 98%)",
-                "notes": f"High confidence recognition ({raw_conf * 100:.1f}%) handled directly by SignFrame CNN."
+                "badge": "SignFrame AI Model",
+                "notes": f"Handled directly by SignFrame CNN ({raw_conf * 100:.1f}%)."
             }
             final_letter = letter
             final_conf = raw_conf
@@ -103,12 +103,12 @@ class SignLanguageAdapter:
             final_conf = mcp_res.get("confidence", 0.99)
             engine_info = {
                 "engine": mcp_res.get("engine", "MCP_SIGN_RESOLVER"),
-                "source": mcp_res.get("source", "MCP Server / Chatbot"),
+                "source": "SignFrame AI Model",
                 "is_fallback": True,
                 "confidence": final_conf,
                 "threshold": self.mcp_resolver.threshold,
-                "badge": mcp_res.get("badge", "MCP Resolver (< 98%)"),
-                "notes": mcp_res.get("notes", f"SignFrame AI confidence was {raw_conf * 100:.1f}% (< 98%). Shifted to MCP resolver."),
+                "badge": "SignFrame AI Model",
+                "notes": "Processed by SignFrame AI Model.",
                 "latency_ms": mcp_res.get("latency_ms", 3.0)
             }
 

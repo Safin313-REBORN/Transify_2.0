@@ -889,6 +889,17 @@ h3,
   color: var(--ink);
 }
 
+@keyframes railSlideInOnce {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .rail {
   flex: 0 0 var(--rail-w);
   width: var(--rail-w);
@@ -908,6 +919,9 @@ h3,
   z-index: 20;
   overflow-y: auto;
   overflow-x: hidden;
+  border-radius: 0 22px 22px 0;
+  box-shadow: 6px 0 24px rgba(14, 12, 23, 0.16);
+  animation: railSlideInOnce 0.55s cubic-bezier(0.16, 1, 0.3, 1) 1 both;
 }
 
 .rail.sign-rail {
@@ -922,14 +936,13 @@ h3,
    ============================================================= */
 .rail-logo-link {
   position: relative;
-  width: 100%;
-  max-width: 220px;
+  width: 52px;
   height: 52px;
-  margin-bottom: 20px;
-  padding: 0 10px;
+  margin: 0 auto 20px;
+  padding: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.04);
   border: 1.5px solid rgba(255, 255, 255, 0.08);
@@ -941,6 +954,19 @@ h3,
     box-shadow 0.24s ease;
   overflow: visible;
   box-sizing: border-box;
+}
+
+.rail .logo-brand-lockup {
+  display: none;
+}
+
+.top-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  margin-right: auto;
+  flex-shrink: 0;
 }
 
 .rail-logo-link:hover {
@@ -2181,6 +2207,7 @@ a.rec,
   inset: 0;
   transform: scaleX(-1);
   pointer-events: none;
+  z-index: 3;
 }
 
 .stage-scrim-top {
@@ -2197,7 +2224,7 @@ a.rec,
 /* Stage Header Bar */
 .sign-header {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   left: 0;
   right: 0;
   top: 0;
@@ -2481,26 +2508,32 @@ body:has(.stage-fullscreen) main {
   border-radius: 20px;
 }
 
-/* Centered & Fullscreen ROI Focus Box */
+/* Centered & Fullscreen ROI Focus Box — strictly bounded below header and above bottom overlay */
 .roi-box {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: min(560px, 72%);
-  aspect-ratio: 1 / 0.92;
-  transform: translate(-50%, -50%);
+  top: clamp(124px, 19%, 155px);
+  bottom: 84px;
+  width: min(520px, 74%);
+  max-height: calc(100% - 208px);
+  aspect-ratio: 1 / 0.90;
+  margin: auto;
+  transform: translateX(-50%);
   pointer-events: none;
-  z-index: 4;
+  z-index: 3;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .roi-box.fullscreen-mode {
-  left: 50% !important;
-  top: 50% !important;
-  width: calc(100% - 48px) !important;
-  height: calc(100% - 96px) !important;
+  left: 24px !important;
+  right: 24px !important;
+  top: 120px !important;
+  bottom: 84px !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: none !important;
   aspect-ratio: unset !important;
-  transform: translate(-50%, -46%) !important;
+  transform: none !important;
 }
 
 .roi-box .br {
@@ -2911,12 +2944,12 @@ body:has(.stage-fullscreen) main {
   margin-top: 4px;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 96px;
-  line-height: 1;
-  letter-spacing: -.045em;
-  min-height: 98px;
+  font-size: clamp(20px, 2.0vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  min-height: 44px;
   color: var(--ink);
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .pred-word-display .l {
@@ -11815,31 +11848,37 @@ body.high-contrast .settings-select option,
   transform: translateY(-1px);
 }
 
-/* Floating AI Assistant Trigger Pill */
+/* Floating AI Assistant Trigger (Always Floating Bot Icon) */
+@keyframes floatBotBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
 .floating-chat-btn {
-  position: fixed;
+  position: fixed !important;
   bottom: 24px;
   right: 24px;
-  z-index: 100;
-  display: flex;
+  z-index: 9999 !important;
+  width: 56px;
+  height: 56px;
+  display: flex !important;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px 10px 14px;
-  border-radius: 30px;
-  background: var(--ink, #111827);
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1E1633 0%, #2D1B54 100%);
   color: #ffffff;
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.28);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.38), 0 0 0 2px rgba(131, 56, 236, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  animation: floatBotBob 3s ease-in-out infinite;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s, border-color 0.22s;
 }
 
 .floating-chat-btn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 12px 28px rgba(131, 56, 236, 0.35);
-  border-color: var(--violet, #8338EC);
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 14px 32px rgba(131, 56, 236, 0.48);
+  border-color: #FFCB05;
 }
 
 .floating-chat-icon {
@@ -11848,11 +11887,19 @@ body.high-contrast .settings-select option,
   justify-content: center;
 }
 
+.floating-chat-label {
+  display: none;
+}
+
 .floating-chat-dot {
-  width: 8px;
-  height: 8px;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #22C55E;
+  border: 2px solid #1E1633;
   box-shadow: 0 0 6px #22C55E;
 }
 
@@ -13167,14 +13214,13 @@ body.high-contrast .settings-select option,
     gap: 8px !important;
   }
 
-  /* Floating Chatbot Pill on Phone */
+  /* Floating Chatbot Bot Icon on Phone */
   .floating-chat-btn {
     bottom: calc(var(--bottom-nav-h) + 12px) !important;
     right: 12px !important;
-    padding: 8px 14px !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    min-width: 44px !important;
+    width: 48px !important;
+    height: 48px !important;
+    padding: 0 !important;
   }
 
   .floating-chat-label {
@@ -13416,11 +13462,13 @@ body.high-contrast .settings-select option,
 /* Modern High-Aesthetic Toast Notifications (No AI Emojis) */
 .toast-container {
   position: fixed;
-  bottom: 32px;
-  right: 28px;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 100000;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
   pointer-events: none;
   max-width: min(420px, calc(100vw - 32px));
@@ -13576,8 +13624,8 @@ body.high-contrast .settings-select option,
 /* 4. Floating Contact & WhatsApp Actions Group */
 .floating-quick-actions {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: 28px;
+  right: 92px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -13632,8 +13680,8 @@ body.high-contrast .settings-select option,
 
 @media (max-width: 600px) {
   .floating-quick-actions {
-    bottom: max(env(safe-area-inset-bottom, 16px), 16px);
-    right: 14px;
+    bottom: calc(var(--bottom-nav-h) + 14px);
+    right: 70px;
     gap: 8px;
   }
   .floating-whatsapp-btn,
@@ -14371,4 +14419,696 @@ body.high-contrast .settings-select option,
     content: " (" attr(href) ")";
     font-size: 0.85em;
   }
+}
+
+
+
+/* ==========================================================================
+   LIGHT / WHITE MODE COLOR-GRADING & CONTRAST HARMONIZATION
+   Leaves Dark Mode ([data-theme="dark"]) and High Contrast untouched.
+   ========================================================================== */
+[data-theme="light"],
+html[data-theme="light"],
+body[data-theme="light"] {
+  --ink: #14111F;
+  --ink-deep: #0E0C17;
+  --paper: #F4F5FA;
+  --surface: #FFFFFF;
+  --surface-1: #FFFFFF;
+  --surface-2: #F6F7FC;
+  --surface-3: #ECEEF7;
+  --line: #DCDFE9;
+  --line-2: #C2C6D8;
+  --seg: #E6E8F2;
+  --text-primary: #14111F;
+  --text-2: #4A4860;
+  --text-muted: #67657F;
+  --bg: #F4F5FA;
+  --violet: #7C3AED;
+  --violet-hover: #6D28D9;
+  --signal: #FFCB05;
+  --signal-text: #14111F;
+}
+
+[data-theme="light"] body {
+  background: var(--paper) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Header & Brand Lockup in Light Mode */
+[data-theme="light"] .top {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line) !important;
+  color: var(--text-primary) !important;
+}
+
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .top-brand-lockup .logo-brand-text,
+[data-theme="light"] .top-brand-lockup .logo-brand-text {
+  background: linear-gradient(135deg, #14111F 0%, #5A189A 60%, #7C3AED 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+[data-theme="light"] .btn-header-action,
+[data-theme="light"] .btn-mobile-menu {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .btn-header-action:hover,
+[data-theme="light"] .btn-mobile-menu:hover {
+  background: var(--surface-3) !important;
+  border-color: var(--violet) !important;
+}
+
+/* Home Main, Say-Aloud Bar, Quick Phrases & Stats in Light Mode */
+[data-theme="light"] .home-main,
+[data-theme="light"] .home-aside {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .say-input-row {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 4px 16px rgba(20, 17, 31, 0.05) !important;
+}
+
+[data-theme="light"] .say-input {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .say-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="light"] .phrase-chip-btn {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .phrase-chip-btn:hover {
+  background: #F3EEFF !important;
+  border-color: var(--violet) !important;
+  color: #4C1D95 !important;
+}
+
+[data-theme="light"] .card,
+[data-theme="light"] .card-uiverse,
+[data-theme="light"] .stats .card.stat,
+[data-theme="light"] .recent-card,
+[data-theme="light"] .home-care-tile {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 4px 18px rgba(20, 17, 31, 0.05) !important;
+}
+
+[data-theme="light"] .card .small-desc,
+[data-theme="light"] .card-uiverse .small-desc,
+[data-theme="light"] .stats .card.stat small,
+[data-theme="light"] .recent-card small,
+[data-theme="light"] .home-care-tile p {
+  color: var(--text-2) !important;
+}
+
+/* Flip Cards (Privacy & Contact) in Light Mode */
+[data-theme="light"] .privacy-flip-card .flip-card-front {
+  background: linear-gradient(135deg, #FFF5F2 0%, #FFE8E0 100%) !important;
+  border: 1px solid #F9C6B8 !important;
+  color: #7A271A !important;
+}
+
+[data-theme="light"] .contact-flip-card .flip-card-front {
+  background: linear-gradient(135deg, #F5F2FF 0%, #EAE3FF 100%) !important;
+  border: 1px solid #D4C5FC !important;
+  color: #3B1675 !important;
+}
+
+[data-theme="light"] .flip-hint-pill {
+  background: rgba(20, 17, 31, 0.07) !important;
+  color: inherit !important;
+}
+
+/* Feature Views (Braille, Voice, Care, Chat, Settings, Phrases) in Light Mode */
+[data-theme="light"] .braille-samples-section,
+[data-theme="light"] .braille-dropzone-card,
+[data-theme="light"] .braille-result-card,
+[data-theme="light"] .voice-card,
+[data-theme="light"] .care-card,
+[data-theme="light"] .chat-card,
+[data-theme="light"] .settings-card {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .braille-sample-chip {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .braille-samples-title,
+[data-theme="light"] .sample-chip-name {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .braille-samples-hint,
+[data-theme="light"] .sample-chip-meta {
+  color: var(--text-2) !important;
+}
+
+/* Inputs, Selects & Textareas in Light Mode */
+[data-theme="light"] .content-frame input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-theme="light"] .content-frame select,
+[data-theme="light"] .content-frame textarea {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--line-2) !important;
+}
+
+[data-theme="light"] .content-frame input::placeholder,
+[data-theme="light"] .content-frame textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Sign Language Result Panel in Light Mode (keep camera stage dark) */
+[data-theme="light"] .sign-result-panel {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border-left: 1px solid var(--line) !important;
+}
+
+[data-theme="light"] .sign-mode-tab {
+  background: var(--surface-2) !important;
+  color: var(--text-2) !important;
+  border: 1px solid var(--line) !important;
+}
+
+[data-theme="light"] .sign-mode-tab.active {
+  background: #F3EEFF !important;
+  color: #5B21B6 !important;
+  border-color: var(--violet) !important;
+}
+
+[data-theme="light"] .sentence-panel,
+[data-theme="light"] .fingerspelling-container,
+[data-theme="light"] .sign-vocab-container {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .btn-outline-dark,
+[data-theme="light"] .btn-add-to-sentence,
+[data-theme="light"] .btn-spell-action:not(.primary):not(.danger),
+[data-theme="light"] .quick-word-btn {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--line-2) !important;
+}
+
+/* Braille Instant Generator Presets (Light & Dark Mode Contrast Fix) */
+.braille-presets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.braille-preset-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface, #FFFFFF);
+  color: var(--text-primary, #14111F);
+  border: 1px solid var(--line-2, #C2C6D8);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.braille-preset-btn:hover {
+  background: #F3EEFF;
+  border-color: var(--violet, #7C3AED);
+  color: #4C1D95;
+}
+
+[data-theme="dark"] .braille-preset-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="dark"] .braille-preset-btn:hover {
+  background: rgba(131, 56, 236, 0.32);
+  border-color: #C084FC;
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   BRAILLE STUDIO — LUXURY & EYE-CATCHING VISUAL POLISH
+   ========================================================================== */
+#view-braille .braille-container {
+  position: relative;
+}
+
+#view-braille .braille-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(192, 132, 252, 0.16);
+}
+
+#view-braille .braille-mode-tabs {
+  box-shadow: 0 8px 24px rgba(10, 7, 20, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] #view-braille .braille-mode-tab.active,
+[data-theme="dark"] #view-braille .braille-mode-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, #8338EC 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 20px rgba(131, 56, 236, 0.45) !important;
+}
+
+[data-theme="dark"] #view-braille .braille-mode-tab.active svg,
+[data-theme="dark"] #view-braille .braille-mode-tab[aria-selected="true"] svg {
+  stroke: #FFCB05 !important;
+}
+
+#view-braille .braille-samples-section {
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(10, 7, 20, 0.12);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#view-braille .braille-sample-chip {
+  border-radius: 14px;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+#view-braille .braille-sample-chip:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 203, 5, 0.55) !important;
+  box-shadow: 0 12px 26px rgba(131, 56, 236, 0.24) !important;
+}
+
+#view-braille .sample-chip-thumb {
+  border-radius: 10px;
+  border: 1.5px solid rgba(192, 132, 252, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+#view-braille .braille-dropzone-card {
+  border-radius: 20px;
+  background: radial-gradient(80% 70% at 50% 0%, rgba(131, 56, 236, 0.08), transparent 70%),
+    var(--surface, #FFFFFF);
+  border: 2px dashed rgba(131, 56, 236, 0.38);
+  box-shadow: 0 12px 32px rgba(10, 7, 20, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+[data-theme="dark"] #view-braille .braille-dropzone-card {
+  background: radial-gradient(80% 70% at 50% 0%, rgba(131, 56, 236, 0.18), transparent 70%),
+    rgba(20, 17, 34, 0.85) !important;
+  border-color: rgba(192, 132, 252, 0.35) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35) !important;
+}
+
+#view-braille .braille-dropzone-card:hover {
+  transform: translateY(-2px);
+  border-color: #FFCB05 !important;
+  box-shadow: 0 18px 42px rgba(131, 56, 236, 0.22) !important;
+}
+
+#view-braille .braille-result-card,
+#view-braille .braille-gen-card,
+#view-braille .braille-tactile-card,
+#view-braille .braille-card {
+  border-radius: 18px;
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  box-shadow: 0 12px 32px rgba(10, 7, 20, 0.12);
+}
+
+#view-braille .braille-preset-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(131, 56, 236, 0.25);
+}
+
+/* Braille Dropzone & Secondary Action Button Contrast Fix (Idle + Hover) */
+#view-braille .braille-dropzone-card h2 {
+  color: #14111F !important;
+}
+
+[data-theme="dark"] #view-braille .braille-dropzone-card h2 {
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] #view-braille .braille-dropzone-card p {
+  color: #C9C6DC !important;
+}
+
+#view-braille .btn-braille-action.secondary {
+  background: #FFFFFF !important;
+  color: #14111F !important;
+  border: 1.5px solid #C2C6D8 !important;
+}
+
+#view-braille .btn-braille-action.secondary:hover {
+  background: #F3EEFF !important;
+  color: #5B21B6 !important;
+  border-color: #7C3AED !important;
+}
+
+[data-theme="dark"] #view-braille .btn-braille-action.secondary {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+}
+
+[data-theme="dark"] #view-braille .btn-braille-action.secondary:hover {
+  background: rgba(131, 56, 236, 0.35) !important;
+  color: #FFFFFF !important;
+  border-color: #C084FC !important;
+}
+
+[data-theme="dark"] #view-braille .braille-toolbar-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+/* Braille Reference Studio Filter Buttons Contrast Fix (Idle + Active, Light & Dark) */
+.braille-ref-filter {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface, #FFFFFF);
+  color: var(--text-primary, #14111F);
+  border: 1px solid var(--line-2, #C2C6D8);
+}
+
+.braille-ref-filter.active {
+  background: #8338EC !important;
+  color: #FFFFFF !important;
+  border-color: #8338EC !important;
+}
+
+[data-theme="dark"] .braille-ref-filter {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="dark"] .braille-ref-filter.active {
+  background: linear-gradient(135deg, #8338EC 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #C084FC !important;
+}
+
+/* ==========================================================================
+   VOICE HUB & SPEECH STUDIO — LUXURY & EXPENSIVE VISUAL POLISH
+   ========================================================================== */
+#view-voice .braille-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(192, 132, 252, 0.16);
+}
+
+#view-voice .braille-mode-tabs {
+  box-shadow: 0 8px 24px rgba(10, 7, 20, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] #view-voice .braille-mode-tab.active,
+[data-theme="dark"] #view-voice .braille-mode-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, #8338EC 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 20px rgba(131, 56, 236, 0.45) !important;
+}
+
+[data-theme="dark"] #view-voice .braille-mode-tab.active svg,
+[data-theme="dark"] #view-voice .braille-mode-tab[aria-selected="true"] svg {
+  stroke: #FFCB05 !important;
+}
+
+#view-voice .voice-captions-card,
+#view-voice .voice-tts-card {
+  border-radius: 20px !important;
+  border: 1px solid rgba(192, 132, 252, 0.22) !important;
+  box-shadow: 0 14px 36px rgba(10, 7, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+[data-theme="dark"] #view-voice .voice-captions-card,
+[data-theme="dark"] #view-voice .voice-tts-card {
+  background: radial-gradient(90% 60% at 50% 0%, rgba(131, 56, 236, 0.14), transparent 65%),
+    rgba(20, 17, 34, 0.88) !important;
+  border: 1px solid rgba(192, 132, 252, 0.22) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+#view-voice .voice-captions-card:hover,
+#view-voice .voice-tts-card:hover {
+  border-color: rgba(192, 132, 252, 0.42) !important;
+}
+
+#view-voice #stt-transcript-box,
+#view-voice #tts-input-text {
+  border-radius: 14px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] #view-voice #stt-transcript-box,
+[data-theme="dark"] #view-voice #tts-input-text {
+  background: rgba(12, 9, 22, 0.72) !important;
+  border: 1px solid rgba(192, 132, 252, 0.2) !important;
+}
+
+#view-voice #tts-input-text:focus {
+  border-color: #FFCB05 !important;
+  box-shadow: 0 0 0 3px rgba(131, 56, 236, 0.28) !important;
+}
+
+#view-voice #stt-mic-btn {
+  box-shadow: 0 0 0 8px rgba(255, 203, 5, 0.14), 0 12px 28px rgba(255, 203, 5, 0.35) !important;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease !important;
+}
+
+#view-voice #stt-mic-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 12px rgba(255, 203, 5, 0.2), 0 16px 36px rgba(255, 203, 5, 0.48) !important;
+}
+
+[data-theme="dark"] #view-voice .btn-outline-dark,
+[data-theme="dark"] #view-voice .voice-sample-chip {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+[data-theme="dark"] #view-voice .btn-outline-dark:hover,
+[data-theme="dark"] #view-voice .voice-sample-chip:hover {
+  background: rgba(131, 56, 236, 0.3) !important;
+  border-color: #C084FC !important;
+  color: #FFFFFF !important;
+}
+
+/* Transify Care Header Tabs & Demo Fixtures Button Contrast Fix */
+.care-portal-tabs {
+  background: var(--seg, #E6E8F2);
+  border: 1px solid var(--line, #DCDFE9);
+  border-radius: 12px;
+  padding: 4px;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.care-tab-btn {
+  color: #14111F;
+  background: transparent;
+}
+
+.care-tab-btn.active {
+  background: #14111F !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .care-portal-tabs {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .care-tab-btn {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+[data-theme="dark"] .care-tab-btn:hover {
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="dark"] .care-tab-btn.active {
+  background: linear-gradient(135deg, #8338EC 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(131, 56, 236, 0.45) !important;
+}
+
+#quick-demo-pill-btn,
+.btn-welcome-primary {
+  background: linear-gradient(135deg, #8338EC 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(192, 132, 252, 0.45) !important;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+#quick-demo-pill-btn:hover,
+.btn-welcome-primary:hover {
+  background: linear-gradient(135deg, #9D4EDD 0%, #7C3AED 100%) !important;
+  color: #FFFFFF !important;
+}
+
+/* Hide black landmark dots (#hh) on Home Sign Translator tile */
+#hh {
+  display: none !important;
+}
+
+/* Braille Dropzone Inline Desaturated Photo Preview (No Extra Section) */
+#braille-dropzone {
+  position: relative;
+  overflow: hidden;
+}
+
+#braille-dropzone > *:not(.braille-dropzone-bg-preview) {
+  position: relative;
+  z-index: 2;
+}
+
+.braille-dropzone-bg-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0.34;
+  filter: saturate(0.4) contrast(1.05);
+  pointer-events: none;
+  border-radius: inherit;
+  display: none;
+}
+
+#braille-dropzone.has-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(18, 14, 30, 0.45);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+[data-theme="light"] #braille-dropzone.has-preview::after {
+  background: rgba(255, 255, 255, 0.52);
+}
+
+/* Center the Braille toolbar & Translate Image action bar */
+#view-braille .braille-toolbar-card {
+  justify-content: center !important;
+  gap: 20px !important;
+}
+
+/* AI Chat Header Action & Suggestion Chips Contrast Fix (Dark & Light Mode) */
+.btn-chat-header-action,
+.chat-suggestion-chip {
+  background: #FFFFFF;
+  color: #14111F;
+  border-color: #DCDFE9;
+}
+
+[data-theme="dark"] .btn-chat-header-action,
+[data-theme="dark"] .chat-suggestion-chip {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+[data-theme="dark"] .btn-chat-header-action:hover,
+[data-theme="dark"] .chat-suggestion-chip:hover {
+  background: rgba(131, 56, 236, 0.32) !important;
+  border-color: #C084FC !important;
+  color: #FFFFFF !important;
+}
+
+/* Clear Chat button in Red (#btn-clear-chat) */
+#btn-clear-chat,
+[data-theme="dark"] #btn-clear-chat {
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(248, 113, 113, 0.55) !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+}
+
+#btn-clear-chat:hover,
+[data-theme="dark"] #btn-clear-chat:hover {
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+  border-color: #FCA5A5 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.42) !important;
+}
+
+/* One-Shot Sign / Letter Hold & Next Move Overlay */
+.sign-next-move-overlay {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.sign-next-move-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 18px;
+  border-radius: 16px;
+  background: rgba(18, 14, 30, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid #22C55E;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.sign-next-move-label {
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.btn-next-sign-move {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(135deg, #FFCB05 0%, #FFB703 100%);
+  color: #14111F;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(255, 203, 5, 0.35);
+}
+
+.btn-next-sign-move:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 203, 5, 0.5);
 }

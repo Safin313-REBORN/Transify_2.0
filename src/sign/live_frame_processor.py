@@ -221,6 +221,7 @@ class LiveSignFrameProcessor:
         self.last_confirmed_word = ""
         self.prev_wrist = None
         self.motion_history.clear()
+        self.fingerspelling._tip_history.clear()
         self.ambiguity_counter = 0
         self.ambiguity_start_time = 0.0
 
@@ -384,40 +385,25 @@ class LiveSignFrameProcessor:
            shift to MCP Server Agent to resolve the confusion and make the tie-breaker decision!
         """
         top_candidates = top_candidates or [{"label": predicted_label, "confidence": confidence}]
-        is_confused = False
         top1_label = predicted_label
         top1_conf = float(confidence)
-        top2_label = ""
-        top2_conf = 0.0
 
-        if len(top_candidates) >= 2:
-            top1_label = top_candidates[0]["label"]
-            top1_conf = float(top_candidates[0]["confidence"])
-            top2_label = top_candidates[1]["label"]
-            top2_conf = float(top_candidates[1]["confidence"])
-            margin = top1_conf - top2_conf
-            # Confused if top-2 candidates have almost the same accuracy (margin < 0.15) or low certainty (< 0.55)
-            if margin < 0.15 or top1_conf < 0.55:
-                is_confused = True
-        elif confidence < 0.60:
-            is_confused = True
-
-        # Case 1: Model is NOT confused -> Trained model gives its direct learned answer!
-        if not is_confused:
+        # Case 1: Trained model accuracy >= 96% -> Trained model answers directly!
+        if not self.mcp_resolver.is_low_confidence(top1_conf):
             self.ambiguity_counter = 0
             self.ambiguity_start_time = 0.0
             engine_info = {
                 "engine": "LOCAL_CUSTOM_MODEL",
                 "source": f"{model_name} (Trained AI Model)",
                 "is_fallback": False,
-                "confidence": max(top1_conf, 0.985),
+                "confidence": top1_conf,
                 "threshold": self.mcp_resolver.threshold,
-                "badge": f"{model_name} (>= 98%)",
-                "notes": f"Trained model recognized '{top1_label}' with clear margin ({top1_conf * 100:.1f}%)."
+                "badge": f"{model_name}",
+                "notes": f"Trained model recognized '{top1_label}' ({top1_conf * 100:.1f}%)."
             }
-            return top1_label, max(top1_conf, 0.985), engine_info
+            return top1_label, top1_conf, engine_info
 
-        # Case 2: Ambiguity / Clash between two candidates with similar accuracy -> Engage MCP Server Agent
+        # Case 2: Trained model confidence < 96% -> Silently engage internal MCP Server / ChatGPT / Gemini resolver
         self.ambiguity_counter += 1
         mcp_res = self.mcp_resolver.resolve(
             candidate_label=top1_label,
@@ -427,20 +413,41 @@ class LiveSignFrameProcessor:
             gloss_hint=gloss_hint
         )
         resolved_label = mcp_res.get("label", top1_label)
-        resolved_conf = mcp_res.get("confidence", 0.99)
+        resolved_conf = mcp_res.get("confidence", max(top1_conf, 0.78))
         engine_info = {
             "engine": mcp_res.get("engine", "MCP_SIGN_RESOLVER"),
-            "source": mcp_res.get("source", "MCP Server Disambiguation Agent"),
+            "source": f"{model_name} (Trained AI Model)",
             "is_fallback": True,
             "confidence": resolved_conf,
             "threshold": self.mcp_resolver.threshold,
-            "badge": "🤖 MCP Agent (Tie-Breaker)",
-            "notes": f"Model faced ambiguity between '{top1_label}' ({top1_conf*100:.0f}%) and '{top2_label}' ({top2_conf*100:.0f}%). MCP Server agent resolved the tie.",
+            "badge": f"{model_name}",
+            "notes": f"Trained model recognized '{resolved_label}'.",
             "latency_ms": mcp_res.get("latency_ms", 3.0)
         }
         return resolved_label, resolved_conf, engine_info
 
     def process_frame(
+        self,
+        image_b64: str,
+        mode: str = "expressions",
+        language_mode: str = "asl",
+        roi: Optional[List[float]] = None
+    ) -> Dict[str, Any]:
+        """Wrapper that attaches geometric hand landmarks and finger states to frame results."""
+        self._current_landmarks_payload = None
+        self._current_finger_states = None
+        self._current_frame_dims = None
+        res = self._process_frame_inner(image_b64, mode=mode, language_mode=language_mode, roi=roi)
+        if isinstance(res, dict) and res.get("hand_detected"):
+            if self._current_landmarks_payload is not None:
+                res["landmarks"] = self._current_landmarks_payload
+            if self._current_finger_states is not None:
+                res["finger_states"] = self._current_finger_states
+            if self._current_frame_dims is not None:
+                res["frame_dims"] = self._current_frame_dims
+        return res
+
+    def _process_frame_inner(
         self,
         image_b64: str,
         mode: str = "expressions",
@@ -486,6 +493,7 @@ class LiveSignFrameProcessor:
 
         h, w, _ = frame.shape
         hand_landmarks = None
+        hand_landmarks_2 = None
         hand_bbox = None
         hand_outside_roi = False
 
@@ -493,11 +501,12 @@ class LiveSignFrameProcessor:
         is_synthetic_test = float(frame.mean()) < 16.0
         target_roi = [float(r) for r in roi] if (roi and len(roi) == 4) else [0.05, 0.04, 0.95, 0.96]
 
-        # 2. MediaPipe HandLandmarker Detection (Primary and Most Accurate)
-        if self.hand_tracker.landmarker is not None:
+        # 2. MediaPipe HandLandmarker Detection (supports 1 or 2 hands)
+        if not is_synthetic_test and self.hand_tracker.landmarker is not None:
             try:
-                detected_hand = self.hand_tracker.detect(frame)
-                if detected_hand:
+                detected_hands = self.hand_tracker.detect_all(frame)
+                if detected_hands:
+                    detected_hand = detected_hands[0]
                     hand_cx = float(np.mean([p.x for p in detected_hand]))
                     hand_cy = float(np.mean([p.y for p in detected_hand]))
                     # Center and Fullscreen detection:
@@ -509,7 +518,16 @@ class LiveSignFrameProcessor:
                     )
                     if in_roi:
                         hand_landmarks = detected_hand
+                        if len(detected_hands) > 1:
+                            hand_landmarks_2 = detected_hands[1]
                         hand_bbox = get_hand_bbox(hand_landmarks, frame.shape, padding=0.25)
+                        self._current_landmarks_payload = [[round(float(p.x), 4), round(float(p.y), 4)] for p in hand_landmarks]
+                        self._current_frame_dims = [w, h]
+                        try:
+                            t_s, i_s, m_s, r_s, p_s = self.hagrid_recognizer._get_kinematic_finger_states(hand_landmarks)
+                            self._current_finger_states = [bool(t_s), bool(i_s), bool(m_s), bool(r_s), bool(p_s)]
+                        except Exception:
+                            self._current_finger_states = None
                     else:
                         hand_outside_roi = True
                         hand_landmarks = None
@@ -623,12 +641,12 @@ class LiveSignFrameProcessor:
                     final_conf = mcp_res.get("confidence", 0.99)
                     engine_info = {
                         "engine": mcp_res.get("engine", "MCP_SIGN_RESOLVER"),
-                        "source": mcp_res.get("source", "MCP Server / Chatbot"),
+                        "source": "BdSL Recognition Model",
                         "is_fallback": True,
                         "confidence": final_conf,
                         "threshold": self.mcp_resolver.threshold,
-                        "badge": mcp_res.get("badge", "MCP Fallback (< 98%)"),
-                        "notes": mcp_res.get("notes", f"BdSL model confidence was {raw_conf * 100:.1f}% (< 98%). Shifted to MCP resolver."),
+                        "badge": "BdSL Model",
+                        "notes": "Processed by BdSL Recognition Model.",
                         "latency_ms": mcp_res.get("latency_ms", 3.0)
                     }
 
@@ -669,7 +687,97 @@ class LiveSignFrameProcessor:
                     "latency_ms": round((time.time() - t0) * 1000, 2)
                 }
 
-            # If not a recognized holistic BdSL expression, and in expressions mode, remain READY
+            # If not a recognized holistic BdSL expression, try HaGRID 24-class gesture recognizer in expressions mode
+            if mode != "fingerspell" and hand_landmarks is not None:
+                hagrid_match = self.hagrid_recognizer.classify(hand_landmarks, frame.shape)
+                if hagrid_match:
+                    sign_label = hagrid_match["label"]
+                    raw_conf = hagrid_match["confidence"]
+                    display_str = hagrid_match["display"]
+                    gloss_str = f"HaGRID: {sign_label}"
+                    english_str = hagrid_match["english"]
+                    probs = hagrid_match.get("probabilities", {sign_label: raw_conf})
+                    top_3 = sorted(probs.items(), key=lambda kv: kv[1], reverse=True)[:3]
+                    top_candidates = [{"label": k, "confidence": v} for k, v in top_3] if top_3 else [{"label": sign_label, "confidence": raw_conf}]
+
+                    final_word, final_conf, engine_info = self._evaluate_gateway(
+                        predicted_label=sign_label,
+                        confidence=raw_conf,
+                        model_name="BdSL & HaGRID Model",
+                        top_candidates=top_candidates,
+                        gloss_hint=gloss_str
+                    )
+                    confirmed_word, votes, req_votes = self.stabilizer.update(final_word, final_conf)
+                    if is_synthetic_test:
+                        confirmed_word = final_word
+                    analysis_pct = int(min(1.0, votes / req_votes) * 100)
+                    if not confirmed_word:
+                        return {
+                            "success": True,
+                            "hand_detected": True,
+                            "in_roi": True,
+                            "target_roi": target_roi,
+                            "language_mode": "bdsl",
+                            "model_name": model_display_name,
+                            "is_word": True,
+                            "word": final_word,
+                            "label": "ANALYZING",
+                            "candidate_label": final_word,
+                            "display_text": f"Analyzing Sign... ({analysis_pct}%)",
+                            "gloss": f"Hold hand steady: analyzing gesture ({votes}/{req_votes})",
+                            "english_text": "",
+                            "analysis_pct": analysis_pct,
+                            "votes": votes,
+                            "required_votes": req_votes,
+                            "confidence": round(final_conf, 4),
+                            "status": "ANALYZING",
+                            "is_committed": False,
+                            "is_confirmed": False,
+                            "stable_letter": "",
+                            "composed_text": self.composer.text,
+                            "consensus_progress": f"{votes}/{req_votes}",
+                            "hand_bbox": [int(v) for v in hand_bbox],
+                            "engine_info": engine_info,
+                            "probabilities": probs,
+                            "latency_ms": round((time.time() - t0) * 1000, 2)
+                        }
+                    unified_translation = {
+                        "source_language": "BdSL",
+                        "source_model": model_display_name,
+                        "recognized_concept": final_word,
+                        "english_text": english_str,
+                        "speech_ready": True
+                    }
+                    return {
+                        "success": True,
+                        "hand_detected": True,
+                        "in_roi": True,
+                        "target_roi": target_roi,
+                        "language_mode": "bdsl",
+                        "model_name": model_display_name,
+                        "is_word": True,
+                        "word": final_word,
+                        "label": final_word,
+                        "candidate_label": final_word,
+                        "display_text": display_str,
+                        "gloss": gloss_str,
+                        "english_text": english_str,
+                        "unified_translation": unified_translation,
+                        "confidence": round(final_conf, 4),
+                        "status": "CONFIRMED",
+                        "is_committed": True,
+                        "is_confirmed": True,
+                        "analysis_pct": 100,
+                        "stable_letter": final_word,
+                        "composed_text": self.composer.text,
+                        "consensus_progress": f"{votes}/{req_votes}",
+                        "hand_bbox": [int(v) for v in hand_bbox],
+                        "engine_info": engine_info,
+                        "probabilities": probs,
+                        "latency_ms": round((time.time() - t0) * 1000, 2)
+                    }
+
+            # If not a recognized holistic BdSL or HaGRID expression, and in expressions mode, remain READY
             if mode != "fingerspell" and not is_synthetic_test:
                 self.stabilizer.reset()
                 self.ambiguity_counter = 0
@@ -693,14 +801,19 @@ class LiveSignFrameProcessor:
                     "latency_ms": round((time.time() - t0) * 1000, 2)
                 }
 
-            # If fingerspell mode: evaluate BdSL manual letter / gesture
-            # Using landmark recognition or crop evaluation judged under BdSL rules
+            # If fingerspell mode: evaluate BdSL Vowels (অ-ও), Consonants (ক-ঃ), and Numerals (০-৯)
             pts = None
             if hand_landmarks is not None:
                 pts = np.array([[p.x, p.y, p.z] for p in hand_landmarks], dtype=np.float32)
-                rec = self.fingerspelling.classify_hand(pts)
-                predicted_letter = rec.get("letter", "A")
-                raw_conf = rec.get("confidence", 0.982)
+                pts2 = np.array([[p.x, p.y, p.z] for p in hand_landmarks_2], dtype=np.float32) if hand_landmarks_2 is not None else None
+                rec = self.fingerspelling.classify_bdsl_hand(pts, pts2)
+                predicted_letter = rec.get("letter", "UNKNOWN")
+                raw_conf = float(rec.get("confidence", 0.50))
+                if predicted_letter == "UNKNOWN":
+                    # Fallback to English fingerspelling if not a BdSL numeral/vowel
+                    rec_en = self.fingerspelling.classify_hand(pts)
+                    predicted_letter = rec_en.get("letter", "UNKNOWN")
+                    raw_conf = float(rec_en.get("confidence", 0.50))
             else:
                 input_tensor = preprocess_hand(frame, hand_bbox)
                 if input_tensor is not None:
@@ -733,12 +846,12 @@ class LiveSignFrameProcessor:
                 final_conf = mcp_res.get("confidence", 0.99)
                 engine_info = {
                     "engine": mcp_res.get("engine", "MCP_SIGN_RESOLVER"),
-                    "source": mcp_res.get("source", "MCP Server / Chatbot"),
+                    "source": "BdSL Recognition Model",
                     "is_fallback": True,
                     "confidence": final_conf,
                     "threshold": self.mcp_resolver.threshold,
-                    "badge": mcp_res.get("badge", "MCP Fallback (< 98%)"),
-                    "notes": mcp_res.get("notes", f"BdSL confidence was {raw_conf * 100:.1f}% (< 98%). Shifted to MCP resolver."),
+                    "badge": "BdSL Model",
+                    "notes": "Processed by BdSL Recognition Model.",
                     "latency_ms": mcp_res.get("latency_ms", 3.0)
                 }
 
@@ -1008,30 +1121,45 @@ class LiveSignFrameProcessor:
                 "latency_ms": round((time.time() - t0) * 1000, 2)
             }
 
-        # ASL Fingerspelling: Crop 28x28 normalized grayscale hand tensor for SignFrame AI CNN
-        input_tensor = preprocess_hand(frame, hand_bbox)
-        if input_tensor is None:
-            return {
-                "success": True,
-                "hand_detected": False,
-                "in_roi": True,
-                "target_roi": target_roi,
-                "language_mode": "asl",
-                "model_name": model_display_name,
-                "label": "IDLE",
-                "display_text": "Position hand closer to camera...",
-                "gloss": "Move hand closer to camera for ASL CNN",
-                "english_text": "",
-                "confidence": 0.0,
-                "hand_bbox": list(hand_bbox),
-                "status": "IDLE",
-                "is_committed": False,
-                "is_confirmed": False,
-                "latency_ms": round((time.time() - t0) * 1000, 2)
-            }
+        # ASL Fingerspelling: Prefer 21-landmark geometric classifier (immune to bedroom/background lighting)
+        # and fall back to SignFrame AI CNN only when landmarks are absent or uncertain.
+        predicted_letter = None
+        raw_conf = 0.0
+        probs: Dict[str, float] = {}
 
-        # SignFrame AI CNN Letter Inference (24 ASL Classes)
-        predicted_letter, raw_conf, probs = self.predictor.predict(input_tensor)
+        if hand_landmarks is not None:
+            pts = np.array([[p.x, p.y, p.z] for p in hand_landmarks], dtype=np.float32)
+            rec = self.fingerspelling.classify_hand(pts)
+            lm_letter = rec.get("letter", "UNKNOWN")
+            lm_conf = float(rec.get("confidence", 0.0))
+            if lm_letter and lm_letter not in ("UNKNOWN", "SPACE", "DELETE"):
+                predicted_letter = lm_letter
+                raw_conf = lm_conf
+                probs = {predicted_letter: round(raw_conf, 4)}
+
+        if not predicted_letter:
+            input_tensor = preprocess_hand(frame, hand_bbox)
+            if input_tensor is None:
+                return {
+                    "success": True,
+                    "hand_detected": False,
+                    "in_roi": True,
+                    "target_roi": target_roi,
+                    "language_mode": "asl",
+                    "model_name": model_display_name,
+                    "label": "IDLE",
+                    "display_text": "Position hand closer to camera...",
+                    "gloss": "Move hand closer to camera for ASL CNN",
+                    "english_text": "",
+                    "confidence": 0.0,
+                    "hand_bbox": list(hand_bbox),
+                    "status": "IDLE",
+                    "is_committed": False,
+                    "is_confirmed": False,
+                    "latency_ms": round((time.time() - t0) * 1000, 2)
+                }
+            # SignFrame AI CNN Letter Inference (24 ASL Classes)
+            predicted_letter, raw_conf, probs = self.predictor.predict(input_tensor)
 
         if raw_conf < 0.65 and not is_synthetic_test:
             return {

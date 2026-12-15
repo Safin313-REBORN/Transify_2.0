@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/chat", tags=["AI Chatbot"])
 
 
 class ChatMessageRequest(BaseModel):
-    message: str = Field(..., description="User prompt or health inquiry")
+    message: str = Field(..., min_length=1, description="User prompt or health inquiry")
     history: Optional[List[Dict[str, str]]] = Field(None, description="Previous messages in conversation")
     language: Optional[str] = Field("en", description="Language preference (en or bn)")
 
@@ -49,6 +49,8 @@ def send_chat_message(req: ChatMessageRequest):
     Evaluates user prompt using trained clinical & assistive RAG model.
     Checks for red-flag emergencies, retrieves guideline citations, and formats responses.
     """
+    if not req.message or not req.message.strip():
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
     try:
         res = ai_chatbot_engine.respond(req.message, req.history)
         return res

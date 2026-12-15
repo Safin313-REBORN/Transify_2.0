@@ -4,11 +4,17 @@ Provides audio synthesis support for browser playback and screen reader integrat
 """
 
 import io
+import re
 import wave
 import math
 import struct
 import base64
 from typing import Dict, Any, Optional
+
+try:
+    from gtts import gTTS
+except ImportError:
+    gTTS = None
 
 
 class TTSService:
@@ -38,19 +44,51 @@ class TTSService:
     def synthesize(self, text: str, voice: Optional[str] = None, speed: float = 1.0) -> Dict[str, Any]:
         """
         Processes TTS request for text.
-        Returns synthesized audio data URI and client-side speech directives.
+        Uses gTTS for natural Bengali/English speech MP3 synthesis and falls back
+        to a local 16-bit PCM WAV chime if offline or gTTS is unavailable.
         """
         if not text or not text.strip():
             return {"success": False, "error": "Empty text provided"}
 
         clean_text = text.replace("\n", " ").strip()
+        has_bengali = bool(re.search(r"[\u0980-\u09FF]", clean_text))
+        is_bn = has_bengali or (voice is not None and voice.lower().startswith("bn"))
+        lang_code = "bn" if is_bn else "en"
+        bcp47_lang = "bn-BD" if is_bn else (voice or "en-US")
+
+        if gTTS is not None:
+            try:
+                mp3_buf = io.BytesIO()
+                tts = gTTS(text=clean_text, lang=lang_code, slow=(speed < 0.85))
+                tts.write_to_fp(mp3_buf)
+                b64_mp3 = base64.b64encode(mp3_buf.getvalue()).decode("ascii")
+                data_uri = f"data:audio/mp3;base64,{b64_mp3}"
+                return {
+                    "success": True,
+                    "text": clean_text,
+                    "voice": bcp47_lang,
+                    "speed": speed,
+                    "format": "audio/mp3",
+                    "audio_data_uri": data_uri,
+                    "audio_uri": data_uri,
+                    "client_speech_supported": True,
+                    "client_utterance": {
+                        "text": clean_text,
+                        "lang": bcp47_lang,
+                        "rate": speed,
+                        "pitch": 1.0
+                    }
+                }
+            except Exception:
+                pass
+
         chime_bytes = self.generate_tone_wav()
         b64_audio = base64.b64encode(chime_bytes).decode("ascii")
 
         return {
             "success": True,
             "text": clean_text,
-            "voice": voice or "en-US",
+            "voice": bcp47_lang,
             "speed": speed,
             "format": "audio/wav",
             "audio_data_uri": f"data:audio/wav;base64,{b64_audio}",
@@ -58,7 +96,7 @@ class TTSService:
             "client_speech_supported": True,
             "client_utterance": {
                 "text": clean_text,
-                "lang": "en-US",
+                "lang": bcp47_lang,
                 "rate": speed,
                 "pitch": 1.0
             }

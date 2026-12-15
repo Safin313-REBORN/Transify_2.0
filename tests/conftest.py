@@ -8,9 +8,10 @@ Enforces strict test data isolation:
 
 import os
 import sys
+import tempfile
 
 # CRITICAL: Must be set BEFORE importing any application modules
-TEST_DB_PATH = "/tmp/isolated_test_transify.db"
+TEST_DB_PATH = os.path.join(tempfile.gettempdir(), "isolated_test_transify.db")
 os.environ["TRANSIFY_DB_PATH"] = TEST_DB_PATH
 
 # Ensure repository root is on sys.path

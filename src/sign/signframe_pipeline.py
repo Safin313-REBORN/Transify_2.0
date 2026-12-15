@@ -10,6 +10,7 @@ import os
 import platform
 import shutil
 import subprocess
+import threading
 from collections import Counter, deque
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -119,8 +120,13 @@ def preprocess_hand(frame: np.ndarray, bbox: Tuple[int, int, int, int]) -> Optio
 class HandTracker:
     """
     Tracks hand using MediaPipe HandLandmarker.
-    Automatically resolves model path across Transify roots.
+    Automatically resolves model path across Transify roots and reuses a
+    process-wide cached HandLandmarker per model path to avoid native C++
+    threadpool crashes on Windows when multiple trackers are instantiated.
     """
+    _shared_landmarkers: Dict[str, Any] = {}
+    _landmarker_lock = threading.Lock()
+
     def __init__(self, model_path: Optional[str] = None):
         if model_path is None:
             # Check candidate locations
@@ -138,6 +144,10 @@ class HandTracker:
 
         self.landmarker = None
         if model_path and os.path.exists(model_path):
+            resolved_path = os.path.abspath(model_path)
+            if resolved_path in HandTracker._shared_landmarkers:
+                self.landmarker = HandTracker._shared_landmarkers[resolved_path]
+                return
             try:
                 import mediapipe as mp
                 BaseOptions = mp.tasks.BaseOptions
@@ -146,7 +156,7 @@ class HandTracker:
                 VisionRunningMode = mp.tasks.vision.RunningMode
 
                 options = HandLandmarkerOptions(
-                    base_options=BaseOptions(model_asset_path=model_path),
+                    base_options=BaseOptions(model_asset_path=resolved_path),
                     running_mode=VisionRunningMode.IMAGE,
                     num_hands=2,
                     min_hand_detection_confidence=0.32,
@@ -154,30 +164,31 @@ class HandTracker:
                     min_tracking_confidence=0.32,
                 )
                 self.landmarker = HandLandmarker.create_from_options(options)
+                HandTracker._shared_landmarkers[resolved_path] = self.landmarker
             except Exception as e:
                 print(f"[HandTracker] MediaPipe initialization error: {e}")
 
-    def detect(self, frame: np.ndarray):
+    def detect_all(self, frame: np.ndarray) -> List[Any]:
+        """Detects up to 2 hands in the frame, ordered by largest bounding box area first."""
         if self.landmarker is None:
-            return None
+            return []
         import mediapipe as mp
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-        result = self.landmarker.detect(mp_image)
+        with HandTracker._landmarker_lock:
+            result = self.landmarker.detect(mp_image)
         if not result or not result.hand_landmarks:
-            return None
-        if len(result.hand_landmarks) == 1:
-            return result.hand_landmarks[0]
-        # Select active hand with largest bounding area
-        best_hand = result.hand_landmarks[0]
-        max_area = 0.0
-        for hand in result.hand_landmarks:
-            pts = np.array([[p.x, p.y] for p in hand])
-            area = float(np.ptp(pts[:, 0]) * np.ptp(pts[:, 1]))
-            if area > max_area:
-                max_area = area
-                best_hand = hand
-        return best_hand
+            return []
+        hands = list(result.hand_landmarks)
+        hands.sort(
+            key=lambda h: float(np.ptp([p.x for p in h]) * np.ptp([p.y for p in h])),
+            reverse=True
+        )
+        return hands
+
+    def detect(self, frame: np.ndarray):
+        hands = self.detect_all(frame)
+        return hands[0] if hands else None
 
     def close(self):
         if self.landmarker is not None:

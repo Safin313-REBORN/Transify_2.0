@@ -381,15 +381,14 @@
       });
     }
 
-    // User profile chip
+    // User profile chip -> open Account & Accessibility preferences
     const userChip = document.getElementById('rail-user-chip');
     if (userChip) {
       userChip.addEventListener('click', () => {
-        if (window.TransifyApp && window.TransifyApp.openAuthSheet) {
-          window.TransifyApp.openAuthSheet('login');
-        } else {
-          const authModal = document.getElementById('auth-sheet-container');
-          if (authModal) authModal.classList.add('active');
+        if (window.TransifyApp && window.TransifyApp.openProfileModal) {
+          window.TransifyApp.openProfileModal();
+        } else if (window.routeTo) {
+          window.routeTo('settings');
         }
       });
     }

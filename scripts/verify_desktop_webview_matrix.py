@@ -680,7 +680,7 @@ def run_desktop_matrix():
 
                 page = ctx.new_page()
                 t0 = time.time()
-                page.goto(f"{base_url}/#home", wait_until="networkidle")
+                page.goto(f"{base_url}/#home", wait_until="domcontentloaded")
                 load_ms = round((time.time() - t0) * 1000, 2)
                 page.wait_for_timeout(250)
 
@@ -1024,7 +1024,7 @@ def run_desktop_matrix():
                     }} catch (e) {{}}
                 """)
                 page_dpi = ctx_dpi.new_page()
-                page_dpi.goto(f"{base_url}/#home", wait_until="networkidle")
+                page_dpi.goto(f"{base_url}/#home", wait_until="domcontentloaded")
                 page_dpi.wait_for_timeout(200)
 
                 dpr_eval = page_dpi.evaluate("""() => {
@@ -1070,7 +1070,7 @@ def run_desktop_matrix():
                 }} catch (e) {{}}
             """)
             page_win = ctx_win.new_page()
-            page_win.goto(f"{base_url}/#home", wait_until="networkidle")
+            page_win.goto(f"{base_url}/#home", wait_until="domcontentloaded")
             page_win.wait_for_timeout(200)
 
             window_states = [
@@ -1112,7 +1112,7 @@ def run_desktop_matrix():
 
             ctx_kb = browser.new_context(viewport={"width": 1920, "height": 1080})
             page_kb = ctx_kb.new_page()
-            page_kb.goto(f"{base_url}/#welcome", wait_until="networkidle")
+            page_kb.goto(f"{base_url}/#welcome", wait_until="domcontentloaded")
             page_kb.wait_for_timeout(300)
 
             focused_sequence = []
@@ -1275,7 +1275,7 @@ def run_desktop_matrix():
                 }
             """)
 
-            page_audio.goto(f"{base_url}/#welcome", wait_until="networkidle")
+            page_audio.goto(f"{base_url}/#welcome", wait_until="domcontentloaded")
             for v in CORE_DESKTOP_VIEWS:
                 page_audio.evaluate(f"window.routeTo('{v['route']}')")
                 page_audio.wait_for_timeout(100)
@@ -1319,7 +1319,7 @@ def run_desktop_matrix():
             ctx_bn = browser.new_context(viewport={"width": 1920, "height": 1080})
             ctx_bn.add_cookies([{"name": "transify_session", "value": clinician_session_token, "domain": "127.0.0.1", "path": "/"}])
             page_bn = ctx_bn.new_page()
-            page_bn.goto(f"{base_url}/#welcome", wait_until="networkidle")
+            page_bn.goto(f"{base_url}/#welcome", wait_until="domcontentloaded")
 
             page_bn.evaluate("window.TransifyI18n ? window.TransifyI18n.setLanguage('bn') : null")
 
@@ -1439,7 +1439,7 @@ def run_desktop_matrix():
             cdp.send("HeapProfiler.enable")
 
             t_start = time.time()
-            page_perf.goto(f"{base_url}/#welcome", wait_until="networkidle")
+            page_perf.goto(f"{base_url}/#welcome", wait_until="domcontentloaded")
             startup_ms = round((time.time() - t_start) * 1000, 2)
             page_perf.wait_for_timeout(400)
 
@@ -1668,7 +1668,7 @@ def run_desktop_matrix():
             cdp_stab.send("Performance.enable")
             cdp_stab.send("HeapProfiler.enable")
 
-            page_stab.goto(f"{base_url}/#welcome", wait_until="networkidle")
+            page_stab.goto(f"{base_url}/#welcome", wait_until="domcontentloaded")
             page_stab.wait_for_timeout(300)
 
             gc_invoked_baseline = False

@@ -12,6 +12,11 @@ ui_audit
 design-reference
 android/
 TRANSIFY_V3_RC1_4_DESKTOP_SCREENSHOTS/
+TRANSIFY_V3_RC1_4_5_SCREENSHOTS/
+TRANSIFY_BEYOND_WORDS_FILM/
+pitch-production/
+Panel/
+QA-REPORT/
 .gradle/
 data/audio_cache/*
 data/sign/raw/*

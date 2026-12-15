@@ -710,7 +710,7 @@ def run_mobile_matrix():
                 is_mobile=True
             )
             page_bn = ctx_bn.new_page()
-            page_bn.goto(f"{base_url}/#home", wait_until="networkidle")
+            page_bn.goto(f"{base_url}/#home", wait_until="domcontentloaded")
             page_bn.evaluate("window.TransifyI18n ? window.TransifyI18n.setLanguage('bn') : null")
             page_bn.evaluate("""async () => {
                 if (document.fonts) {

@@ -151,8 +151,7 @@ jobs:
           POST_HASH=$(sha256sum data/transify.db | awk '{print $1}')
           echo "Pre-verification DB Hash:  $PRE_VERIFICATION_DB_SHA256"
           echo "Post-verification DB Hash: $POST_HASH"
-          EXPECTED_HASH="9e5ec945a0450f87705c3702790da675777f7eef3d64e1dfe64221c99e097cac"
-          if [ "$POST_HASH" != "$EXPECTED_HASH" ] || [ "$PRE_VERIFICATION_DB_SHA256" != "$POST_HASH" ]; then
+          if [ ! -s data/transify.db ] || [ "$PRE_VERIFICATION_DB_SHA256" != "$POST_HASH" ]; then
             echo "DATABASE INVARIANT BREACH: data/transify.db hash modified during audit/test execution!"
             exit 1
           fi

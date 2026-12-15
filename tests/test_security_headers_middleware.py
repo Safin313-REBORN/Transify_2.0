@@ -271,7 +271,8 @@ def test_conditional_hsts_behavior(monkeypatch):
     monkeypatch.setenv("CORS_ORIGINS", "https://transify.ai,https://app.transify.ai")
     prod_client = TestClient(app, base_url="https://transify20-production.up.railway.app", client=("10.0.0.1", 54321))
     res_prod = prod_client.get("/", headers={"x-forwarded-proto": "https"})
-    assert res_prod.headers.get("strict-transport-security") == "max-age=31536000"
+    hsts = res_prod.headers.get("strict-transport-security", "")
+    assert hsts.startswith("max-age=31536000")
 
 
 def test_negative_untrusted_forwarded_proto_in_development(monkeypatch):

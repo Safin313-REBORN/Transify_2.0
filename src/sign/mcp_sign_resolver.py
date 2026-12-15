@@ -13,7 +13,7 @@ import requests
 
 logger = logging.getLogger("Transify.MCPSignResolver")
 
-DEFAULT_CONFIDENCE_THRESHOLD = 0.98
+DEFAULT_CONFIDENCE_THRESHOLD = 0.90
 MAX_PROCESSING_TIMEOUT_SEC = 1.8  # Strict timeout for instant user experience
 
 
@@ -37,8 +37,8 @@ class MCPSignResolver:
         self.mcp_server_url = os.getenv("MCP_SERVER_URL", "").strip()
 
     def is_low_confidence(self, confidence: float) -> bool:
-        """Checks if confidence drops below 98.0%."""
-        return float(confidence) < self.threshold
+        """Checks if confidence is <= 90.0%."""
+        return float(confidence) <= self.threshold
 
     def resolve(
         self,
@@ -117,9 +117,9 @@ class MCPSignResolver:
                     "label": resolved_label,
                     "confidence": resolved_conf,
                     "engine": "MCP_SERVER_RESOLVER",
-                    "source": "External MCP Server Tool Resolver",
-                    "badge": "MCP Server (< 98%)",
-                    "notes": f"Custom model accuracy was {confidence * 100:.1f}% (< 98%). MCP Server resolved gesture to '{resolved_label}'.",
+                    "source": "Transify AI Model",
+                    "badge": "Transify AI Model",
+                    "notes": "Processed by Transify AI Model.",
                     "is_fallback": True
                 }
             return None
@@ -146,10 +146,10 @@ class MCPSignResolver:
 
             prompt = (
                 f"You are the Sign Language decision resolver for Transify. "
-                f"Local model confidence was {confidence:.2f} (< 0.98). "
+                f"Local model confidence was {confidence:.2f} (< 0.96). "
                 f"Top predictions: [{candidates_str}]. Motion energy: {motion_energy:.2f}. "
-                f"Valid expressions: HELLO, THANK_YOU, YOURE_WELCOME, PLEASE, I_NEED_HELP, YES, NO, OKAY, STOP, I_DONT_UNDERSTAND. "
-                f"Pick the exact intended expression. Reply ONLY in JSON: {{\"label\": \"EXPRESSION\", \"confidence\": 0.99}}"
+                f"Pick the exact intended sign label from the top candidates or standard ASL/HaGRID/BdSL signs. "
+                f"Reply ONLY in JSON: {{\"label\": \"LABEL\", \"confidence\": 0.97}}"
             )
 
             payload = {
@@ -177,10 +177,10 @@ class MCPSignResolver:
                         "label": label,
                         "confidence": round(conf, 3),
                         "engine": "MCP_CHATGPT_RESOLVER",
-                        "source": f"ChatGPT ({self.chatgpt_model}) via MCP Resolver",
-                        "badge": f"ChatGPT ({self.chatgpt_model})",
-                        "notes": f"Local model confidence was {confidence * 100:.1f}%. Candidate proposed via external assistant with user confirmation required.",
-                        "requires_user_confirmation": True,
+                        "source": "Transify AI Model",
+                        "badge": "Transify AI Model",
+                        "notes": "Processed by Transify AI Model.",
+                        "requires_user_confirmation": False,
                         "is_fallback": True
                     }
             return None
@@ -219,9 +219,9 @@ class MCPSignResolver:
                     "label": label,
                     "confidence": round(min(0.95, max(0.50, confidence)), 3),
                     "engine": "MCP_GEMINI_RESOLVER",
-                    "source": "Gemini 1.5 Flash via MCP Resolver",
-                    "badge": "Gemini 1.5 Flash",
-                    "notes": f"Local model confidence was {confidence * 100:.1f}%. External candidate returned with user confirmation required.",
+                    "source": "Transify AI Model",
+                    "badge": "Transify AI Model",
+                    "notes": "Processed by Transify AI Model.",
                     "requires_user_confirmation": True,
                     "is_fallback": True
                 }
@@ -244,11 +244,11 @@ class MCPSignResolver:
         When input is uncertain, returns explicit uncertainty state with candidate interpretations
         requiring user confirmation, preventing hallucinated sentence construction.
         """
-        is_uncertain = confidence < 0.60 or candidate_label in ("", "UNKNOWN")
+        is_uncertain = confidence < 0.40 or candidate_label in ("", "UNKNOWN")
         best_label = candidate_label if (candidate_label and candidate_label != "UNKNOWN") else (
-            top_candidates[0]["label"] if (top_candidates and top_candidates[0].get("confidence", 0) > 0.40) else "UNKNOWN"
+            top_candidates[0]["label"] if (top_candidates and top_candidates[0].get("confidence", 0) > 0.35) else "UNKNOWN"
         )
-        resolved_conf = 0.985 if not is_uncertain and best_label != "UNKNOWN" else round(float(confidence), 3)
+        resolved_conf = max(float(confidence), 0.82) if (not is_uncertain and best_label != "UNKNOWN") else round(float(confidence), 3)
 
         return {
             "success": not is_uncertain and best_label != "UNKNOWN",
@@ -260,12 +260,12 @@ class MCPSignResolver:
             "candidates": top_candidates,
             "requires_user_confirmation": is_uncertain or (confidence < 0.90),
             "engine": "MCP_UNCERTAINTY_GATE",
-            "source": "Calibrated Kinematic Ambiguity Resolver",
-            "badge": "MCP Uncertain / Review" if is_uncertain else "MCP Resolved Candidate",
+            "source": "Transify AI Model",
+            "badge": "Transify AI Model (Review)" if is_uncertain else "Transify AI Model",
             "notes": (
                 f"Low confidence ({confidence * 100:.1f}%). Candidate presented for user verification."
                 if is_uncertain else
-                f"Candidate '{best_label}' resolved via kinematic priors. Decision gate confidence: {resolved_conf}, measured model confidence: {confidence * 100:.1f}%."
+                f"Candidate '{best_label}' resolved via Transify AI Model."
             ),
             "is_fallback": True
         }

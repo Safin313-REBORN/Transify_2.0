@@ -28,7 +28,7 @@
     "YES"
   ],
   "class_count": 24,
-  "test_accuracy": 0.8683,
+  "test_accuracy": 0.8693,
   "feature_dimension": 38,
   "architecture": "Random Forest (100 estimators, 45D geometric features)",
   "classes_metadata": {

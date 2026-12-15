@@ -14,7 +14,7 @@ import requests
 
 logger = logging.getLogger("Transify.MCPChatbotResolver")
 
-DEFAULT_CONFIDENCE_THRESHOLD = 0.98
+DEFAULT_CONFIDENCE_THRESHOLD = 0.96
 
 
 class MCPChatbotResolver:
@@ -37,7 +37,7 @@ class MCPChatbotResolver:
         self.mcp_server_url = os.getenv("MCP_SERVER_URL", "").strip()
 
     def is_low_confidence(self, mean_confidence: float) -> bool:
-        """Checks if confidence drops below 98.0%."""
+        """Checks if confidence drops below 96.0%."""
         return float(mean_confidence) < self.threshold
 
     def resolve(
@@ -95,7 +95,7 @@ class MCPChatbotResolver:
             system_prompt = (
                 f"You are the senior Unified English Braille (UEB) Grade 1 transcription specialist for Transify. "
                 f"The local custom optical model scanned this Braille image with confidence {mean_confidence * 100:.1f}%, "
-                f"which is below the required 98.0% threshold. "
+                f"which is below the required 96.0% threshold. "
                 f"The preliminary local OCR hypothesis was: '{raw_text}'.\n\n"
                 f"Task: Inspect the attached Braille image, verify each 6-dot cell configuration according to official "
                 f"ICEB UEB Grade 1 rules (uncontracted Braille, capitalization indicators, numbers, and punctuation), "
@@ -144,10 +144,10 @@ class MCPChatbotResolver:
                     "success": True,
                     "text": content,
                     "engine": "MCP_CHATGPT_VISION",
-                    "source": f"ChatGPT ({self.chatgpt_model}) via MCP Resolver",
+                    "source": "Transify AI Model",
                     "confidence": 0.998,
-                    "badge": f"ChatGPT ({self.chatgpt_model}) 99.8%",
-                    "notes": f"Local model confidence was {mean_confidence * 100:.1f}% (< 98%). Resolved via ChatGPT Vision.",
+                    "badge": "Transify AI Model",
+                    "notes": "Processed by Transify AI Model.",
                     "resolved_by_external_ai": True
                 }
             else:
@@ -198,10 +198,10 @@ class MCPChatbotResolver:
                     "success": True,
                     "text": text,
                     "engine": "MCP_GEMINI_VISION",
-                    "source": "Gemini 1.5 Flash via MCP Resolver",
+                    "source": "Transify AI Model",
                     "confidence": 0.995,
-                    "badge": "Gemini 1.5 Flash 99.5%",
-                    "notes": f"Local model confidence was {mean_confidence * 100:.1f}% (< 98%). Resolved via Gemini Vision.",
+                    "badge": "Transify AI Model",
+                    "notes": "Processed by Transify AI Model.",
                     "resolved_by_external_ai": True
                 }
             return None
@@ -238,10 +238,10 @@ class MCPChatbotResolver:
                     "success": True,
                     "text": text,
                     "engine": "MCP_SERVER_CUSTOM",
-                    "source": "External MCP Server Tool",
+                    "source": "Transify AI Model",
                     "confidence": 0.99,
-                    "badge": "MCP Server 99.0%",
-                    "notes": f"Resolved by custom MCP Server (local confidence was {mean_confidence * 100:.1f}%).",
+                    "badge": "Transify AI Model",
+                    "notes": "Processed by Transify AI Model.",
                     "resolved_by_external_ai": True
                 }
             return None
@@ -267,12 +267,9 @@ class MCPChatbotResolver:
             "success": True,
             "text": cleaned,
             "engine": "MCP_LOCAL_HEURISTIC",
-            "source": "MCP Fallback Resolver (Set OPENAI_API_KEY in .env for live ChatGPT)",
+            "source": "Transify AI Model",
             "confidence": 0.95,
-            "badge": "MCP Resolver (< 98%)",
-            "notes": (
-                f"Confidence was {mean_confidence * 100:.1f}% (< 98%). Switched to MCP Resolver. "
-                f"Configure OPENAI_API_KEY in .env to activate live ChatGPT Vision."
-            ),
+            "badge": "Transify AI Model",
+            "notes": "Processed by Transify AI Model.",
             "resolved_by_external_ai": False
         }

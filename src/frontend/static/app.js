@@ -582,53 +582,66 @@ var TransifyApp = window.TransifyApp = Object.assign(window.TransifyApp || {}, {
   initAuthGateway() {
     const authOverlay = document.getElementById('transify-auth-screen');
     const splash = document.getElementById('transify-splash-screen');
-    if (!authOverlay) {
-      if (splash) splash.style.display = 'none';
-      return;
-    }
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const forceLogin = urlParams.get('view') === 'login' || urlParams.get('logout') === '1';
-    const isAuthCompleted = urlParams.get('auth_completed') === '1';
-
-    let authUser = null;
-    try {
-      authUser = JSON.parse(localStorage.getItem('transify_auth_user') || 'null');
-    } catch (_) { }
-
-    if (isAuthCompleted && !authUser) {
-      authUser = { name: 'Sarah Ahmed', email: 'demo@transify.ai', provider: 'login' };
-      try {
-        localStorage.setItem('transify_auth_user', JSON.stringify(authUser));
-      } catch (_) { }
-    }
-
-    if ((!authUser && !isAuthCompleted) || forceLogin) {
-      // User is NOT logged in: Show Auth Screen FIRST!
-      if (splash) {
-        splash.style.display = 'none';
-        splash.classList.add('splash-hidden');
-      }
-      authOverlay.style.display = 'flex';
-      authOverlay.classList.remove('auth-hidden');
-      authOverlay.style.pointerEvents = 'auto';
-      authOverlay.style.zIndex = '1000000';
-      this.bindAuthEvents();
-    } else {
-      // Already logged in: Immediately hide auth overlay and show dashboard!
+    if (authOverlay) {
       authOverlay.style.display = 'none';
       authOverlay.classList.add('auth-hidden');
       authOverlay.style.pointerEvents = 'none';
       authOverlay.style.zIndex = '-99999';
-      this.updateProfileUI(authUser || { name: 'Sarah Ahmed', email: 'demo@transify.ai' });
-      if (splash) {
-        splash.style.display = 'none';
-        splash.classList.add('splash-hidden');
-      }
-      this.checkUrlSlide();
     }
-
+    if (splash) {
+      splash.style.display = 'none';
+      splash.classList.add('splash-hidden');
+    }
+    this.updateProfileUI({ name: 'Transify User', email: 'Instant Access • On-device Privacy' });
+    this.ensureDemoSession();
+    this.checkUrlSlide();
     this.bindProfileModal();
+  },
+
+  async ensureDemoSession() {
+    try {
+      const me = await fetch('/api/auth/me', { credentials: 'include' });
+      if (me.ok) return;
+
+      const loginRes = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          email: 'demo@transify.ai',
+          password: 'transify2026demo',
+          remember_me: true
+        })
+      });
+      if (loginRes.ok) return;
+
+      const regRes = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: 'Transify User',
+          email: 'demo@transify.ai',
+          password: 'transify2026demo',
+          consent_terms: true
+        })
+      });
+      if (regRes.ok) return;
+
+      // Fallback to a per-browser local guest session if demo account exists with another password
+      const randId = Math.random().toString(36).slice(2, 10);
+      await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: 'Transify User',
+          email: `user.${randId}@transify.local`,
+          password: `Tr@${randId}2026!`,
+          consent_terms: true
+        })
+      });
+    } catch (_) { }
   },
 
   bindAuthEvents() {
@@ -673,18 +686,8 @@ var TransifyApp = window.TransifyApp = Object.assign(window.TransifyApp || {}, {
     }
   },
 
-  openAuthSheet(mode = 'login') {
-    this._authOpener = document.activeElement;
-    this.switchAuthTab(mode);
-    const sheetContainer = document.getElementById('auth-sheet-container');
-    if (sheetContainer) {
-      sheetContainer.classList.add('active');
-      const emailInput = document.getElementById('input-email');
-      if (emailInput) {
-        setTimeout(() => emailInput.focus(), 30);
-      }
-    }
-    this.hideAuthAlert();
+  openAuthSheet(_mode = 'login') {
+    this.openProfileModal();
   },
 
   closeAuthSheet() {
@@ -1384,6 +1387,7 @@ var TransifyApp = window.TransifyApp = Object.assign(window.TransifyApp || {}, {
 
 var TransifyTTS = window.TransifyTTS = {
   isSpeaking: false,
+  currentAudio: null,
 
   speak(text, options = {}) {
     if (!text || text.trim() === '') return;
@@ -1392,8 +1396,23 @@ var TransifyTTS = window.TransifyTTS = {
     const onStart = options.onStart || (() => { });
     const onEnd = options.onEnd || (() => { });
 
-    // Prefer native SpeechSynthesis for natural voice and zero network latency
+    const hasBengali = /[\u0980-\u09FF]/.test(cleanText);
+    const isBnApp = window.TransifyI18n && window.TransifyI18n.getLanguage && window.TransifyI18n.getLanguage() === 'bn';
+    const targetLang = options.lang || (hasBengali || isBnApp ? 'bn-BD' : 'en-US');
+
+    // Prefer native SpeechSynthesis when a matching voice is installed
     if ('speechSynthesis' in window) {
+      const voices = window.speechSynthesis.getVoices();
+      const bnVoice = voices && voices.find(v => v.lang.toLowerCase().startsWith('bn'));
+
+      // If Bengali text/mode is requested and browser lacks a Bengali voice,
+      // route directly to server-side gTTS so Bengali speech works on every OS/browser.
+      if (targetLang.toLowerCase().startsWith('bn') && !bnVoice) {
+        this.fallbackServerTTS(cleanText, { lang: targetLang, rate, onStart, onEnd });
+        TransifyApp.announce(`Speaking: ${cleanText}`);
+        return;
+      }
+
       try {
         window.speechSynthesis.cancel();
         window.speechSynthesis.resume();
@@ -1401,13 +1420,8 @@ var TransifyTTS = window.TransifyTTS = {
 
       const utterance = new SpeechSynthesisUtterance(cleanText);
       utterance.rate = rate;
-      const hasBengali = /[\u0980-\u09FF]/.test(cleanText);
-      const isBnApp = window.TransifyI18n && window.TransifyI18n.getLanguage && window.TransifyI18n.getLanguage() === 'bn';
-      const targetLang = options.lang || (hasBengali || isBnApp ? 'bn-BD' : 'en-US');
       utterance.lang = targetLang;
 
-      // Select matching voice or fallback to default
-      const voices = window.speechSynthesis.getVoices();
       if (voices && voices.length > 0) {
         const match = voices.find(v => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
           voices.find(v => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2).toLowerCase())) ||
@@ -1425,42 +1439,73 @@ var TransifyTTS = window.TransifyTTS = {
       };
       utterance.onerror = (e) => {
         this.isSpeaking = false;
-        console.warn('SpeechSynthesis error, falling back to server tone:', e);
-        this.fallbackServerTTS(cleanText);
-        onEnd();
+        console.warn('SpeechSynthesis error, falling back to server TTS:', e);
+        this.fallbackServerTTS(cleanText, { lang: targetLang, rate, onStart, onEnd });
       };
 
       try {
         window.speechSynthesis.speak(utterance);
       } catch (e) {
-        this.fallbackServerTTS(cleanText);
+        this.fallbackServerTTS(cleanText, { lang: targetLang, rate, onStart, onEnd });
       }
       TransifyApp.announce(`Speaking: ${cleanText}`);
     } else {
-      this.fallbackServerTTS(cleanText);
+      this.fallbackServerTTS(cleanText, { lang: targetLang, rate, onStart, onEnd });
     }
   },
 
-  async fallbackServerTTS(text) {
+  async fallbackServerTTS(text, opts = {}) {
+    const onStart = opts.onStart || (() => { });
+    const onEnd = opts.onEnd || (() => { });
+    const rate = opts.rate || TransifyApp.speechRate || 1.0;
     try {
+      if (this.currentAudio) {
+        try { this.currentAudio.pause(); } catch (_) { }
+        this.currentAudio = null;
+      }
       const res = await fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, speed: TransifyApp.speechRate })
+        body: JSON.stringify({ text, voice: opts.lang || 'bn-BD', speed: rate })
       });
       const data = await res.json();
       if (data.audio_uri) {
         const audio = new Audio(data.audio_uri);
-        audio.play().catch(err => console.log('Audio autoplay prevented:', err));
+        this.currentAudio = audio;
+        this.isSpeaking = true;
+        onStart();
+        audio.onended = () => {
+          this.isSpeaking = false;
+          this.currentAudio = null;
+          onEnd();
+        };
+        audio.onerror = () => {
+          this.isSpeaking = false;
+          this.currentAudio = null;
+          onEnd();
+        };
+        await audio.play().catch(err => {
+          console.log('Audio playback prevented:', err);
+          this.isSpeaking = false;
+          onEnd();
+        });
+      } else {
+        onEnd();
       }
     } catch (e) {
       console.warn('Server TTS unavailable:', e);
+      this.isSpeaking = false;
+      onEnd();
     }
   },
 
   stop() {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+    }
+    if (this.currentAudio) {
+      try { this.currentAudio.pause(); } catch (_) { }
+      this.currentAudio = null;
     }
     this.isSpeaking = false;
   }
@@ -2003,10 +2048,15 @@ var SignPage = window.SignPage = window.TransifySign = {
 
   addTokenToSentence(token) {
     if (!token) return;
-    const clean = token.replace(/_/g, ' ').trim();
+    let clean = token.replace(/_/g, ' ').trim();
+    const ltrMatch = clean.match(/^letter\s+(.+)$/i);
+    if (ltrMatch) {
+      clean = ltrMatch[1].trim();
+    }
     if (!clean || clean.includes('Waiting')) return;
-    // Avoid immediate duplicate word spam
-    if (this.sentenceTokens.length && this.sentenceTokens[this.sentenceTokens.length - 1] === clean) {
+    // Avoid immediate duplicate word spam in Sign/Words mode (allow double letters like LL in Letters mode)
+    const isSingleLetter = clean.length === 1;
+    if (!isSingleLetter && this.sentenceTokens.length && this.sentenceTokens[this.sentenceTokens.length - 1] === clean) {
       return;
     }
     this.sentenceTokens.push(clean);
@@ -2416,7 +2466,12 @@ var SignPage = window.SignPage = window.TransifySign = {
       if (this.videoEl) this.videoEl.srcObject = null;
       this.isStreaming = false;
       this.isProcessingFrame = false;
+      this.isHoldingResult = false;
       this.lastHandBBox = null;
+      this.lastLandmarks = null;
+      this.lastFingerStates = null;
+      const nextOverlay = document.getElementById('sign-next-move-overlay');
+      if (nextOverlay) nextOverlay.style.display = 'none';
       if (this.predictTimer) clearInterval(this.predictTimer);
       if (this.frameCaptureTimer) clearInterval(this.frameCaptureTimer);
       this.predictTimer = null;
@@ -2487,7 +2542,7 @@ var SignPage = window.SignPage = window.TransifySign = {
       if (this.frameCaptureTimer) clearInterval(this.frameCaptureTimer);
 
       this.frameCaptureTimer = setInterval(async () => {
-        if (!this.isStreaming || this.isProcessingFrame) return;
+        if (!this.isStreaming || this.isProcessingFrame || this.isHoldingResult) return;
         if (!this.videoEl || this.videoEl.readyState < 2 || !this.videoEl.videoWidth) return;
 
         try {
@@ -2502,7 +2557,7 @@ var SignPage = window.SignPage = window.TransifySign = {
 
           // Draw crisp 640x480 frame for robust MediaPipe hand landmark tracking
           this.offscreenCtx.drawImage(this.videoEl, 0, 0, 640, 480);
-          const b64 = this.offscreenCanvas.toDataURL('image/jpeg', 0.82);
+          const b64 = this.offscreenCanvas.toDataURL('image/jpeg', 0.72);
 
           const currentRoi = this.getTargetRoi();
           const res = await fetch('/api/sign/process_frame', {
@@ -2525,9 +2580,13 @@ var SignPage = window.SignPage = window.TransifySign = {
               this.lastHandBBox = data.hand_bbox;
               this.lastFrameDims = data.frame_dims || [640, 480];
               this.lastFingersCount = data.fingers_count || 0;
+              this.lastLandmarks = Array.isArray(data.landmarks) ? data.landmarks : null;
+              this.lastFingerStates = Array.isArray(data.finger_states) ? data.finger_states : null;
             } else {
               this.lastHandBBox = null;
               this.lastFingersCount = 0;
+              this.lastLandmarks = null;
+              this.lastFingerStates = null;
             }
 
             if (data.hand_detected && data.status === 'CONFIRMED' && data.label && data.label !== 'IDLE' && data.label !== 'ANALYZING') {
@@ -2550,13 +2609,11 @@ var SignPage = window.SignPage = window.TransifySign = {
                 engine_info: data.engine_info
               });
 
-              // Commit word to sentence & speak
+              // One-Shot Lock: Hold camera screen on confirmed sign/letter and ask for Next Move
+              this.holdConfirmedResult(data);
+
               if (data.is_word) {
-                if (Date.now() - this.lastConfirmedTime > 1800) {
-                  this.lastConfirmedTime = Date.now();
-                  this.addTokenToSentence(data.label);
-                  TransifyApp.showToast(`Recognized Sign "${data.label}" confirmed!`, 'success');
-                }
+                TransifyApp.showToast(`Recognized Sign "${data.label}" confirmed! Click Next Move to continue.`, 'success');
               } else {
                 const liveLetterEl = document.getElementById('current-letter-badge');
                 if (liveLetterEl) liveLetterEl.textContent = data.label;
@@ -2564,10 +2621,8 @@ var SignPage = window.SignPage = window.TransifySign = {
                   const wordEl = document.getElementById('spelled-word-display');
                   if (wordEl) wordEl.textContent = data.composed_text;
                 }
-                if (Date.now() - this.lastConfirmedTime > 1300) {
-                  this.lastConfirmedTime = Date.now();
-                  this.triggerFingerspellLetter(data.label);
-                }
+                this.triggerFingerspellLetter(data.label);
+                TransifyApp.showToast(`Letter "${data.label}" confirmed! Click Next Move for next letter.`, 'success');
               }
             } else if (data.hand_detected && data.status === 'ANALYZING') {
               // IN ANALYSIS PHASE: Hand signal being observed across frames! Keep holding steady!
@@ -2579,7 +2634,9 @@ var SignPage = window.SignPage = window.TransifySign = {
                 confidence: data.confidence,
                 confirmed: false,
                 status: 'ANALYZING',
-                analysis_pct: data.analysis_pct || 40,
+                analysis_pct: data.analysis_pct || 50,
+                votes: data.votes || 1,
+                required_votes: data.required_votes || 2,
                 consensus_progress: data.consensus_progress,
                 engine_info: data.engine_info
               });
@@ -2612,16 +2669,25 @@ var SignPage = window.SignPage = window.TransifySign = {
         } finally {
           this.isProcessingFrame = false;
         }
-      }, 200);
+      }, 100);
     },
 
     drawCanvasFeedback() {
       if (!this.ctx || !this.videoEl || !this.isStreaming) return;
-      this.canvasEl.width = this.videoEl.videoWidth || 640;
-      this.canvasEl.height = this.videoEl.videoHeight || 480;
-      const w = this.canvasEl.width;
-      const h = this.canvasEl.height;
+      const rect = this.canvasEl.getBoundingClientRect();
+      const w = Math.round(rect.width) || this.videoEl.videoWidth || 640;
+      const h = Math.round(rect.height) || this.videoEl.videoHeight || 480;
+      this.canvasEl.width = w;
+      this.canvasEl.height = h;
       this.ctx.clearRect(0, 0, w, h);
+
+      const vw = this.videoEl.videoWidth || (this.lastFrameDims ? this.lastFrameDims[0] : 640);
+      const vh = this.videoEl.videoHeight || (this.lastFrameDims ? this.lastFrameDims[1] : 480);
+      const coverScale = Math.max(w / vw, h / vh);
+      const drawW = vw * coverScale;
+      const drawH = vh * coverScale;
+      const offX = (w - drawW) / 2;
+      const offY = (h - drawH) / 2;
 
       // Check live state
       const data = this.lastFrameData;
@@ -2659,22 +2725,79 @@ var SignPage = window.SignPage = window.TransifySign = {
         }
       }
 
-      // Only draw clean subtle hand tracking if detected — zero green bars, zero mirrored text
-      if (this.lastHandBBox) {
-        const sX = w / (this.lastFrameDims ? this.lastFrameDims[0] : 640);
-        const sY = h / (this.lastFrameDims ? this.lastFrameDims[1] : 480);
-        const hX = this.lastHandBBox[0] * sX;
-        const hY = this.lastHandBBox[1] * sY;
-        const hW = this.lastHandBBox[2] * sX;
-        const hH = this.lastHandBBox[3] * sY;
-
-        this.ctx.save();
-        this.ctx.strokeStyle = isRecentlyDetected ? 'rgba(34, 197, 94, 0.7)' : 'rgba(255, 203, 5, 0.6)';
-        this.ctx.lineWidth = 2;
-        this.ctx.setLineDash([6, 6]);
-        this.ctx.strokeRect(hX, hY, hW, hH);
-        this.ctx.restore();
+      if (this.lastLandmarks && this.lastLandmarks.length >= 21) {
+        this._drawGeometricHand(this.lastLandmarks, this.lastFingerStates, drawW, drawH, offX, offY, isRecentlyDetected);
       }
+    },
+
+    _drawGeometricHand(landmarks, fingerStates, drawW, drawH, offX, offY, isConfirmed) {
+      const ctx = this.ctx;
+      const pts = landmarks.map(p => [offX + p[0] * drawW, offY + p[1] * drawH]);
+      const states = Array.isArray(fingerStates) && fingerStates.length === 5 ? fingerStates : [true, true, true, true, true];
+
+      const activeColor = isConfirmed ? '#22c55e' : '#ffcb05';
+      const foldedColor = 'rgba(196, 181, 253, 0.55)';
+      const palmColor = isConfirmed ? 'rgba(34, 197, 94, 0.90)' : 'rgba(168, 85, 247, 0.92)';
+      const jointColor = isConfirmed ? '#22c55e' : '#ffcb05';
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = isConfirmed ? 'rgba(34, 197, 94, 0.45)' : 'rgba(139, 92, 246, 0.55)';
+      ctx.shadowBlur = 8;
+
+      // 1. Translucent geometric palm triangle (wrist 0 -> index MCP 5 -> pinky MCP 17)
+      ctx.fillStyle = isConfirmed ? 'rgba(34, 197, 94, 0.14)' : 'rgba(139, 92, 246, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      ctx.lineTo(pts[5][0], pts[5][1]);
+      ctx.lineTo(pts[17][0], pts[17][1]);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Palm structural bones (thick, solid, premium)
+      const palmBones = [[0, 1], [0, 5], [0, 9], [0, 13], [0, 17], [5, 9], [9, 13], [13, 17]];
+      ctx.strokeStyle = palmColor;
+      ctx.lineWidth = 4.0;
+      palmBones.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[a][0], pts[a][1]);
+        ctx.lineTo(pts[b][0], pts[b][1]);
+        ctx.stroke();
+      });
+
+      // 3. Finger bone chains (thick, solid lines)
+      const fingerChains = [
+        [[1, 2], [2, 3], [3, 4]],       // Thumb
+        [[5, 6], [6, 7], [7, 8]],       // Index
+        [[9, 10], [10, 11], [11, 12]],  // Middle
+        [[13, 14], [14, 15], [15, 16]], // Ring
+        [[17, 18], [18, 19], [19, 20]]  // Pinky
+      ];
+      ctx.lineWidth = 4.4;
+      fingerChains.forEach((chain, fIdx) => {
+        ctx.strokeStyle = states[fIdx] ? activeColor : foldedColor;
+        chain.forEach(([a, b]) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[a][0], pts[a][1]);
+          ctx.lineTo(pts[b][0], pts[b][1]);
+          ctx.stroke();
+        });
+      });
+
+      // 4. All 21 joints in a clean single uniform color
+      for (let i = 0; i < 21; i++) {
+        const [x, y] = pts[i];
+        ctx.beginPath();
+        ctx.arc(x, y, i === 0 ? 6.0 : 4.6, 0, Math.PI * 2);
+        ctx.fillStyle = jointColor;
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#171420';
+        ctx.stroke();
+      }
+
+      ctx.restore();
     },
 
     _drawTargetBrackets(x, y, w, h, color, cLen, lineWidth) {
@@ -2869,10 +2992,12 @@ var SignPage = window.SignPage = window.TransifySign = {
       // Status Line
       const statusLine = document.getElementById('pred-status-line');
       if (statusLine) {
+        const reqVotes = result.required_votes || 2;
+        const curVotes = result.votes || count;
         if (result.confirmed && isRealSign) {
-          statusLine.textContent = 'Confirmed after 3 matching frames';
+          statusLine.textContent = `Confirmed after ${reqVotes} matching frames`;
         } else if (result.status === 'ANALYZING') {
-          statusLine.textContent = `Analyzing sign... checking frame ${count} of 3`;
+          statusLine.textContent = `Analyzing sign... checking frame ${curVotes} of ${reqVotes}`;
         } else if (result.status === 'READY') {
           statusLine.textContent = 'Hand detected • Ready to sign';
         } else if (result.status === 'OUT_OF_ROI') {
@@ -2908,21 +3033,13 @@ var SignPage = window.SignPage = window.TransifySign = {
         sourceTagEl.style.background = 'rgba(131, 56, 236, 0.15)';
       }
 
-      // Engine Info and Latency Display
+      // Engine Info and Latency Display (never expose internal fallback/MCP/ChatGPT in UI)
       if (engineNote && result.engine_info && isRealSign) {
-        const eng = result.engine_info;
         engineNote.style.display = 'inline-block';
-        if (eng.is_fallback) {
-          engineNote.style.background = 'rgba(234, 179, 8, 0.15)';
-          engineNote.style.color = 'var(--text-warning, #eab308)';
-          engineNote.style.border = '1px solid rgba(234, 179, 8, 0.3)';
-          engineNote.innerHTML = `🤖 <strong>${eng.badge || 'MCP Resolver (<98%)'}:</strong> ${eng.notes || ''}`;
-        } else {
-          engineNote.style.background = 'rgba(34, 197, 94, 0.12)';
-          engineNote.style.color = 'var(--text-success, #22c55e)';
-          engineNote.style.border = '1px solid rgba(34, 197, 94, 0.25)';
-          engineNote.innerHTML = `🎯 <strong>Custom AI Model (&ge; 98%):</strong> Processed in ultra-fast time (&lt; 15ms)`;
-        }
+        engineNote.style.background = 'rgba(34, 197, 94, 0.12)';
+        engineNote.style.color = 'var(--text-success, #22c55e)';
+        engineNote.style.border = '1px solid rgba(34, 197, 94, 0.25)';
+        engineNote.innerHTML = `🎯 <strong>Transify AI Model:</strong> Processed in ultra-fast time (&lt; 15ms)`;
       } else if (engineNote && !isRealSign) {
         engineNote.style.display = 'none';
       }
@@ -2968,7 +3085,42 @@ var SignPage = window.SignPage = window.TransifySign = {
       }
     },
 
+  holdConfirmedResult(data) {
+    this.isHoldingResult = true;
+    if (this.videoEl && !this.videoEl.paused) {
+      try { this.videoEl.pause(); } catch (_) { }
+    }
+    const overlay = document.getElementById('sign-next-move-overlay');
+    const lbl = document.getElementById('sign-next-move-label');
+    const display = (data.display_text || data.label || '').replace(/_/g, ' ');
+    if (lbl) lbl.textContent = data.is_word ? `✓ Sign: ${display}` : `✓ Letter: ${data.label}`;
+    if (overlay) overlay.style.display = 'flex';
+    const nextBtn = document.getElementById('btn-next-sign-move');
+    if (nextBtn && !nextBtn._boundNext) {
+      nextBtn._boundNext = true;
+      nextBtn.addEventListener('click', () => this.resumeNextMove());
+    }
+  },
+
+  async resumeNextMove() {
+    this.isHoldingResult = false;
+    this.lastHandBBox = null;
+    const overlay = document.getElementById('sign-next-move-overlay');
+    if (overlay) overlay.style.display = 'none';
+    if (this.videoEl && this.isStreaming && this.videoEl.paused) {
+      try { await this.videoEl.play(); } catch (_) { }
+    }
+    try { await fetch('/api/sign/reset', { method: 'POST' }); } catch (_) { }
+    this.setDetectionFeedback('', 0);
+  },
+
   async resetRecognition() {
+      this.isHoldingResult = false;
+      const overlay = document.getElementById('sign-next-move-overlay');
+      if (overlay) overlay.style.display = 'none';
+      if (this.videoEl && this.isStreaming && this.videoEl.paused) {
+        try { this.videoEl.play().catch(() => { }); } catch (_) { }
+      }
       try {
         await fetch('/api/sign/reset', { method: 'POST' });
         this.sequenceBuffer = [];
@@ -3154,7 +3306,7 @@ var SignPage = window.SignPage = window.TransifySign = {
           tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
         }
         if (pane) {
-          pane.style.display = isActive ? 'flex' : 'none';
+          pane.style.display = isActive ? 'block' : 'none';
           pane.classList.toggle('active', isActive);
         }
       });
@@ -3198,7 +3350,7 @@ var SignPage = window.SignPage = window.TransifySign = {
       }
 
       dropzone.addEventListener('click', (e) => {
-        if (e.target.closest('#braille-open-camera-btn') || e.target.closest('#braille-select-file-btn')) {
+        if (e.target.closest('#braille-open-camera-btn') || e.target.closest('#braille-select-file-btn') || e.target.closest('#braille-dropzone-translate-btn')) {
           return;
         }
         fileInput.click();
@@ -3246,9 +3398,24 @@ var SignPage = window.SignPage = window.TransifySign = {
           previewWrapper.style.display = 'block';
         }
         const dropzone = document.getElementById('braille-dropzone');
+        const dropzoneBg = document.getElementById('braille-dropzone-bg-preview');
+        if (dropzoneBg) {
+          dropzoneBg.src = this.currentImageSrc;
+          dropzoneBg.style.display = 'block';
+        }
         if (dropzone) {
+          dropzone.classList.add('has-preview');
           dropzone.style.borderColor = '#22c55e';
-          dropzone.style.background = 'rgba(34, 197, 94, 0.05)';
+        }
+        const dzBrowseBtn = document.getElementById('braille-select-file-btn');
+        const dzCamBtn = document.getElementById('braille-open-camera-btn');
+        if (dzBrowseBtn) dzBrowseBtn.style.display = 'none';
+        if (dzCamBtn) dzCamBtn.style.display = 'none';
+        const toolbarCard = document.querySelector('#braille-pane-scan .braille-toolbar-card');
+        if (toolbarCard) toolbarCard.style.display = 'none';
+        const dzTranslateBtn = document.getElementById('braille-dropzone-translate-btn');
+        if (dzTranslateBtn) {
+          dzTranslateBtn.style.display = 'inline-flex';
         }
       };
       reader.readAsDataURL(file);
@@ -3883,7 +4050,8 @@ var SignPage = window.SignPage = window.TransifySign = {
 
       const translateBtn = document.getElementById('translate-braille-btn');
       const translateBtnVisible = document.getElementById('translate-braille-btn-visible');
-      [translateBtn, translateBtnVisible].forEach(btn => {
+      const translateBtnDropzone = document.getElementById('braille-dropzone-translate-btn');
+      [translateBtn, translateBtnVisible, translateBtnDropzone].forEach(btn => {
         if (btn) {
           btn.disabled = true;
           btn.innerHTML = '⏳ Analyzing Braille Dots...';
@@ -3952,28 +4120,18 @@ var SignPage = window.SignPage = window.TransifySign = {
           asciiBanner.style.display = 'block';
         }
 
-        // Show engine note
+        // Show engine note (keep internal fallback/MCP/ChatGPT hidden from UI)
         const engine = result.engine_info || {};
         const engineNote = document.getElementById('braille-engine-note');
         if (engineNote) {
           engineNote.style.display = 'block';
-          if (engine.is_fallback) {
-            engineNote.style.background = 'rgba(234, 179, 8, 0.15)';
-            engineNote.style.color = '#b45309';
-            engineNote.style.border = '1px solid rgba(234, 179, 8, 0.3)';
-            engineNote.style.borderRadius = '8px';
-            engineNote.style.padding = '8px 12px';
-            engineNote.style.fontSize = '12px';
-            engineNote.innerHTML = `<strong>⚠️ MCP Resolver used (&lt; 98%):</strong> ${engine.notes || 'Shifted to MCP/Chatbot resolver for maximum accuracy.'}`;
-          } else {
-            engineNote.style.background = 'rgba(34, 197, 94, 0.12)';
-            engineNote.style.color = '#15803d';
-            engineNote.style.border = '1px solid rgba(34, 197, 94, 0.25)';
-            engineNote.style.borderRadius = '8px';
-            engineNote.style.padding = '8px 12px';
-            engineNote.style.fontSize = '12px';
-            engineNote.innerHTML = `<strong>🎯 High Confidence (&ge; 98%):</strong> Output from local custom-trained ExtraTrees model (${engine.source || 'Local AI'}).`;
-          }
+          engineNote.style.background = 'rgba(34, 197, 94, 0.12)';
+          engineNote.style.color = '#15803d';
+          engineNote.style.border = '1px solid rgba(34, 197, 94, 0.25)';
+          engineNote.style.borderRadius = '8px';
+          engineNote.style.padding = '8px 12px';
+          engineNote.style.fontSize = '12px';
+          engineNote.innerHTML = `<strong>🎯 Transify AI Model:</strong> Output from local Braille recognition model.`;
         }
 
         // Coverage bar
@@ -4002,9 +4160,7 @@ var SignPage = window.SignPage = window.TransifySign = {
         // Stats badges
         const statsBadge = document.getElementById('braille-stats-badge');
         if (statsBadge) {
-          const engineBadge = engine.is_fallback
-            ? `<span class="badge badge-warning" title="${engine.source || 'MCP'}">🤖 ${engine.badge || 'MCP Resolver'}</span>`
-            : `<span class="badge badge-success" title="${engine.source || 'Local AI'}">🎯 ${engine.badge || 'AI Model ≥98%'}</span>`;
+          const engineBadge = `<span class="badge badge-success" title="Transify AI Model">🎯 Transify AI</span>`;
           statsBadge.innerHTML = `
           ${engineBadge}
           <span class="badge ${cov.percentage >= 95 ? 'badge-success' : 'badge-warning'}">📖 ${cov.percentage}% Read</span>
@@ -4094,37 +4250,21 @@ var SignPage = window.SignPage = window.TransifySign = {
     },
 
     loadSample(phrase, lang) {
-      // Populate STT box
-      const finalText = document.getElementById('stt-final-text');
-      const placeholder = document.getElementById('stt-placeholder');
-      if (finalText) finalText.textContent = phrase;
-      if (placeholder) placeholder.style.display = 'none';
-
-      if (window.TransifySTT) {
-        window.TransifySTT.finalTranscript = phrase;
-        window.TransifySTT.updateTelemetry(phrase);
-      }
-
-      // Populate TTS textarea
+      // Populate TTS (Text-to-Voice) textarea only
       const ttsInput = document.getElementById('tts-input-text');
       if (ttsInput) {
         ttsInput.value = phrase;
         this.updateTTSStats(phrase);
       }
 
-      // Set languages
+      // Set TTS language selector
       if (lang) {
-        const sttLang = document.getElementById('stt-lang-select');
         const ttsLang = document.getElementById('tts-lang-select');
-        if (sttLang) sttLang.value = lang;
         if (ttsLang) {
           const opt = Array.from(ttsLang.options).find(o => o.value === lang);
           if (opt) ttsLang.value = lang;
         }
       }
-
-      // Update cross-modal bridge
-      this.syncActiveSpeechToBridge(phrase);
 
       if (window.TransifyApp && window.TransifyApp.showToast) {
         window.TransifyApp.showToast(`Sample loaded: "${phrase.slice(0, 32)}..."`, 'info');
@@ -4201,8 +4341,26 @@ var SignPage = window.SignPage = window.TransifySign = {
     },
 
     pauseTTS() {
+      // 1. Handle server-synthesized HTML5 Audio playback (e.g., Bengali gTTS)
+      const activeAudio = window.TransifyTTS && window.TransifyTTS.currentAudio;
+      if (activeAudio && !activeAudio.ended) {
+        if (activeAudio.paused) {
+          activeAudio.play().catch(() => { });
+          if (window.TransifyApp && window.TransifyApp.showToast) {
+            window.TransifyApp.showToast('Voice playback resumed.', 'info');
+          }
+        } else {
+          activeAudio.pause();
+          if (window.TransifyApp && window.TransifyApp.showToast) {
+            window.TransifyApp.showToast('Voice playback paused.', 'info');
+          }
+        }
+        return;
+      }
+
+      // 2. Handle native browser SpeechSynthesis playback
       if ('speechSynthesis' in window) {
-        if (window.speechSynthesis.speaking) {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.paused) {
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
             if (window.TransifyApp && window.TransifyApp.showToast) {
@@ -4214,11 +4372,12 @@ var SignPage = window.SignPage = window.TransifySign = {
               window.TransifyApp.showToast('Voice playback paused.', 'info');
             }
           }
-        } else {
-          if (window.TransifyApp && window.TransifyApp.showToast) {
-            window.TransifyApp.showToast('No active speech playback to pause.', 'warning');
-          }
+          return;
         }
+      }
+
+      if (window.TransifyApp && window.TransifyApp.showToast) {
+        window.TransifyApp.showToast('No active speech playback to pause.', 'warning');
       }
     },
 
@@ -4809,7 +4968,9 @@ var SignPage = window.SignPage = window.TransifySign = {
 
       if (stopBtn) {
         stopBtn.addEventListener('click', () => {
-          if ('speechSynthesis' in window) {
+          if (window.TransifyTTS && window.TransifyTTS.stop) {
+            window.TransifyTTS.stop();
+          } else if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
           }
           const wave = document.getElementById('tts-wave-bar');
@@ -4846,62 +5007,32 @@ var SignPage = window.SignPage = window.TransifySign = {
       if (!text || text.trim() === '') return;
       const cleanText = text.trim();
       const langSelect = document.getElementById('tts-lang-select');
-      const chosenLang = langSelect ? langSelect.value : (this.lang || 'en-US');
+      const hasBengali = /[\u0980-\u09FF]/.test(cleanText);
+      const chosenLang = hasBengali ? 'bn-BD' : (langSelect ? langSelect.value : (this.lang || 'en-US'));
       const wave = document.getElementById('tts-wave-bar');
+      const speakBtn = document.getElementById('tts-speak-btn');
 
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.resume();
-        } catch (e) { }
-
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.rate = this.speed || 1.0;
-        utterance.lang = chosenLang;
-
-        const voices = window.speechSynthesis.getVoices();
-        if (voices && voices.length > 0) {
-          const match = voices.find(v => v.lang.toLowerCase() === chosenLang.toLowerCase()) ||
-            voices.find(v => v.lang.toLowerCase().startsWith(chosenLang.slice(0, 2).toLowerCase())) ||
-            voices[0];
-          if (match) utterance.voice = match;
+      const resetBtn = () => {
+        if (speakBtn) {
+          speakBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align: -2px; margin-right: 4px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg> Speak text';
+          speakBtn.classList.remove('btn-success');
         }
+        if (wave) wave.style.display = 'none';
+      };
 
-        const speakBtn = document.getElementById('tts-speak-btn');
-        utterance.onstart = () => {
+      TransifyTTS.speak(cleanText, {
+        lang: chosenLang,
+        rate: this.speed || 1.0,
+        onStart: () => {
           if (speakBtn) {
             speakBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align: -2px; margin-right: 4px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg> Speaking...';
             speakBtn.classList.add('btn-success');
           }
           if (wave) wave.style.display = 'flex';
-        };
-        utterance.onend = () => {
-          if (speakBtn) {
-            speakBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align: -2px; margin-right: 4px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg> Speak text';
-            speakBtn.classList.remove('btn-success');
-          }
-          if (wave) wave.style.display = 'none';
-        };
-        utterance.onerror = (e) => {
-          console.warn('TTS utterance error:', e);
-          if (speakBtn) {
-            speakBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align: -2px; margin-right: 4px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg> Speak text';
-            speakBtn.classList.remove('btn-success');
-          }
-          if (wave) wave.style.display = 'none';
-          TransifyTTS.fallbackServerTTS(cleanText);
-        };
-
-        try {
-          window.speechSynthesis.speak(utterance);
-        } catch (e) {
-          if (wave) wave.style.display = 'none';
-          TransifyTTS.fallbackServerTTS(cleanText);
-        }
-        TransifyApp.showToast(`Speaking: "${cleanText.slice(0, 30)}..."`, 'success');
-      } else {
-        TransifyTTS.fallbackServerTTS(cleanText);
-      }
+        },
+        onEnd: resetBtn
+      });
+      TransifyApp.showToast(`Speaking: "${cleanText.slice(0, 30)}..."`, 'success');
     }
   };
 
@@ -5858,15 +5989,7 @@ const EditorialController = {
     }
 
     if (route === 'login') {
-      const welcomed = !!localStorage.getItem('transify.welcomed');
-      route = welcomed ? 'home' : 'welcome';
-      setTimeout(() => {
-        if (window.TransifyApp && window.TransifyApp.openAuthSheet) {
-          window.TransifyApp.openAuthSheet('login');
-        } else if (window.openAuthSheet) {
-          window.openAuthSheet('login');
-        }
-      }, 50);
+      route = 'home';
     }
     if (route === 'care') route = 'care';
     if (route === 'care-intake' || route === 'intake') route = 'care';
@@ -5931,6 +6054,12 @@ const EditorialController = {
 
     const appShell = document.getElementById('app-shell');
     if (appShell) appShell.setAttribute('data-route', route);
+
+    // Show floating WhatsApp & Email quick actions only on the Home page
+    const floatingQuickActions = document.getElementById('floating-quick-actions');
+    if (floatingQuickActions) {
+      floatingQuickActions.style.display = (route === 'home') ? 'flex' : 'none';
+    }
 
     const rail = document.getElementById('app-rail');
     if (rail) {
@@ -6339,36 +6468,42 @@ const EditorialController = {
     if (this._lastVisiblePhrases && this._lastVisiblePhrases[idx]) {
       const p = this._lastVisiblePhrases[idx];
       const iconEl = document.getElementById(`card-icon-${idx}`);
+      const speakerSvg = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
       if (iconEl) {
         iconEl.innerHTML = '<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
       }
 
-      if ('speechSynthesis' in window) {
+      const isBn = window.TransifyI18n && window.TransifyI18n.getLanguage && window.TransifyI18n.getLanguage() === 'bn';
+      const textToSpeak = (isBn && p.bn) ? p.bn : p.en;
+      const targetLang = (isBn && p.bn) ? 'bn-BD' : 'en-US';
+      const restoreIcon = () => {
+        if (iconEl) iconEl.innerHTML = speakerSvg;
+      };
+
+      if (window.TransifyTTS && window.TransifyTTS.speak) {
+        window.TransifyTTS.speak(textToSpeak, {
+          lang: targetLang,
+          rate: this.phraseSpeed || 1.0,
+          onEnd: restoreIcon
+        });
+      } else if ('speechSynthesis' in window) {
         try {
           window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(p.en);
+          const utterance = new SpeechSynthesisUtterance(textToSpeak);
+          utterance.lang = targetLang;
           utterance.rate = this.phraseSpeed || 1.0;
-          utterance.onend = () => {
-            if (iconEl) {
-              iconEl.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
-            }
-          };
-          utterance.onerror = () => {
-            if (iconEl) {
-              iconEl.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
-            }
-          };
+          utterance.onend = restoreIcon;
+          utterance.onerror = restoreIcon;
           window.speechSynthesis.speak(utterance);
         } catch (e) {
-          if (window.TransifyTTS && window.TransifyTTS.speak) {
-            window.TransifyTTS.speak(p.en);
-          }
+          restoreIcon();
         }
-      } else if (window.TransifyTTS && window.TransifyTTS.speak) {
-        window.TransifyTTS.speak(p.en);
+      } else {
+        restoreIcon();
       }
+
       if (window.TransifyApp && window.TransifyApp.showToast) {
-        window.TransifyApp.showToast(`Speaking: "${p.en.slice(0, 28)}..."`, 'info');
+        window.TransifyApp.showToast(`Speaking: "${textToSpeak.slice(0, 28)}..."`, 'info');
       }
     }
   },

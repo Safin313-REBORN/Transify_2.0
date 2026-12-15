@@ -123,22 +123,22 @@ class BrailleRecognitionAdapter:
                 }
 
         # Multi-Engine Decision Gateway:
-        # If model confidence >= 98% (0.98), use custom-trained model directly.
-        # If model confidence < 98%, automatically shift to MCP Server / ChatGPT for 100% accuracy.
+        # If model confidence >= 96% (0.96), use custom-trained model directly.
+        # If model confidence < 96%, silently shift to internal MCP Server / ChatGPT.
         mean_conf = float(result.get("mean_confidence", 0.0))
         if not self.mcp_resolver.is_low_confidence(mean_conf):
             engine_info = {
                 "engine": "LOCAL_TRAINED_MODEL",
-                "source": "Local Custom ExtraTrees Model (>= 98% Confidence)",
+                "source": "Transify AI Model",
                 "is_fallback": False,
                 "confidence": mean_conf,
                 "threshold": self.mcp_resolver.threshold,
-                "badge": "Custom AI Model (>= 98%)",
-                "notes": f"High confidence recognition ({mean_conf * 100:.1f}%) handled directly by custom trained model."
+                "badge": "Transify AI Model",
+                "notes": f"Handled directly by custom trained model ({mean_conf * 100:.1f}%)."
             }
             final_text = result["text"]
         else:
-            # Shift to MCP Server / Chatbot (ChatGPT / Gemini / MCP Tool)
+            # Shift internally to MCP Server / Chatbot (ChatGPT / Gemini / MCP Tool)
             mcp_res = self.mcp_resolver.resolve(
                 image_bytes=image_bytes,
                 raw_text=result["text"],
@@ -149,12 +149,12 @@ class BrailleRecognitionAdapter:
             final_text = mcp_res.get("text", result["text"])
             engine_info = {
                 "engine": mcp_res.get("engine", "MCP_RESOLVER"),
-                "source": mcp_res.get("source", "MCP Server / Chatbot"),
+                "source": "Transify AI Model",
                 "is_fallback": True,
                 "confidence": mcp_res.get("confidence", 0.99),
                 "threshold": self.mcp_resolver.threshold,
-                "badge": mcp_res.get("badge", "MCP Resolver (< 98%)"),
-                "notes": mcp_res.get("notes", f"Confidence was {mean_conf * 100:.1f}% (< 98%). Shifted to MCP/Chatbot."),
+                "badge": "Transify AI Model",
+                "notes": "Processed by Transify AI Model.",
                 "resolved_by_external_ai": mcp_res.get("resolved_by_external_ai", False)
             }
 

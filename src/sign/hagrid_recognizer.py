@@ -361,11 +361,14 @@ class HaGRIDRecognizer:
         is_thumbs_up = (y4 < y0 - 0.55 * palm_ref) and (d(4, 2) > 0.45 * palm_ref)
         thumb_wide = (d(4, 0) > 0.85 * palm_ref) and (d(4, 2) > 0.45 * palm_ref)
 
+        def is_ext(mcp: int, pip: int, tip: int) -> bool:
+            return (d(tip, 0) > d(pip, 0) * 1.06) and (d(tip, mcp) > d(pip, mcp) * 1.25)
+
         thumb_ext = is_thumbs_up or is_thumbs_down or thumb_wide
-        index_ext = (d(8, 5) > d(6, 5) * 1.30) or (d(8, 0) > d(5, 0) * 1.25)
-        middle_ext = (d(12, 9) > d(10, 9) * 1.30) or (d(12, 0) > d(9, 0) * 1.25)
-        ring_ext = (d(16, 13) > d(14, 13) * 1.30) or (d(16, 0) > d(13, 0) * 1.25)
-        pinky_ext = (d(20, 17) > d(18, 17) * 1.30) or (d(20, 0) > d(17, 0) * 1.25)
+        index_ext = is_ext(5, 6, 8)
+        middle_ext = is_ext(9, 10, 12)
+        ring_ext = is_ext(13, 14, 16)
+        pinky_ext = is_ext(17, 18, 20)
         return thumb_ext, index_ext, middle_ext, ring_ext, pinky_ext
 
     def _get_palm_normal_z(self, landmarks: Any) -> float:

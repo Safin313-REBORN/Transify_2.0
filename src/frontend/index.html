@@ -107,7 +107,7 @@
   <!-- Design System CSS (Tokens, Shell, and Core Styles) -->
   <link rel="stylesheet" href="/static/tokens.css">
   <link rel="stylesheet" href="/static/shell.css?v=20261125_pro_ui_v17">
-  <link rel="stylesheet" href="/static/styles.css?v=20261125_pro_ui_v17">
+  <link rel="stylesheet" href="/static/styles.css?v=20261213_geo_v45">
 
   <script src="/static/boot.js?v=20261124_rc1_4_5"></script>
   <script src="/static/motion.js?v=20261125_motion_v2" defer></script>
@@ -414,10 +414,10 @@
 
       <!-- Sidebar Spacer & User Account Chip -->
       <span class="sp" aria-hidden="true"></span>
-      <div class="who" id="rail-user-chip" role="button" tabindex="0" aria-label="Account details" title="Sign In">
-        <span class="av" id="rail-user-avatar">GU</span>
+      <div class="who" id="rail-user-chip" role="button" tabindex="0" aria-label="Account and accessibility settings" title="Account &amp; Accessibility">
+        <span class="av" id="rail-user-avatar">TR</span>
         <div class="who-text-wrap">
-          <span class="who-primary-name" id="rail-user-name">Guest</span>
+          <span class="who-primary-name" id="rail-user-name">Transify</span>
           <span class="who-status-sub">On-device</span>
         </div>
       </div>
@@ -438,7 +438,10 @@
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <h2 id="ttl">Home</h2>
+        <a href="#home" class="top-brand-lockup" aria-label="Transify Home">
+          <span class="logo-brand-text">Transify</span>
+        </a>
+        <h2 id="ttl" class="sr-only">Home</h2>
         <div class="seg" id="langs" role="group" aria-label="Language selection">
           <button type="button" aria-pressed="true" data-l="en" id="btn-lang-en">EN</button>
           <button type="button" aria-pressed="false" data-l="bn" id="btn-lang-bn" lang="bn">বাংলা</button>
@@ -689,22 +692,6 @@
                   <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
               </button>
-              <button type="button" class="btn-welcome-secondary press" id="btn-open-login" data-action="open-auth"
-                data-mode="login">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                  style="vertical-align: -2px; margin-right: 6px;">
-                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                  <polyline points="10 17 15 12 10 7"></polyline>
-                  <line x1="15" y1="12" x2="3" y2="12"></line>
-                </svg><span>Log in</span></button>
-            </div>
-            <div class="welcome-links-row">
-              <button type="button" class="welcome-guest-link" id="btn-demo-guest" data-route="home"
-                data-after-route="demo-login">Skip for now</button>
-              <span class="welcome-links-dot" aria-hidden="true">•</span>
-              <button type="button" class="welcome-guest-link" id="btn-open-register" data-action="open-auth"
-                data-mode="signup">Create account</button>
             </div>
 
             <!-- Team Alpha Nexus Copyright Claim -->
@@ -1012,16 +999,6 @@
                   <div class="an-team-title">Team <span class="an-highlight">Alpha Nexus</span></div>
                   <div class="an-copy-claim">© 2026 <strong>Alpha Nexus</strong>. All rights reserved. • Engineered with
                     pride for Transify 2.0</div>
-                  <div class="last-updated-row" style="margin-top: 4px;">
-                    <span class="last-updated-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
-                        style="vertical-align: -2px; margin-right: 4px;">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                      </svg>Last updated: November 25, 2026</span>
-                  </div>
                   <div class="an-links-row" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
                     <a href="https://github.com/Safin313-REBORN/Transify_2.0" target="_blank" rel="noopener">Source on
                       GitHub</a>
@@ -1217,6 +1194,14 @@
             <div class="hud-conf" id="hud-conf-badge">0%</div>
           </div>
 
+          <!-- One-Shot Capture Hold / Next Move Overlay -->
+          <div class="sign-next-move-overlay" id="sign-next-move-overlay" style="display: none;">
+            <div class="sign-next-move-pill">
+              <span class="sign-next-move-label" id="sign-next-move-label">✓ Locked: —</span>
+              <button type="button" id="btn-next-sign-move" class="btn-next-sign-move press">Next Move →</button>
+            </div>
+          </div>
+
           <!-- Camera-Off Initial Overlay -->
           <div class="camera-overlay" id="camera-off-overlay">
             <div class="camera-overlay-content">
@@ -1242,11 +1227,11 @@
           <!-- Mode Tabs -->
           <div role="tablist" aria-label="Translation mode" class="sign-mode-tabs">
             <button type="button" role="tab" id="mode-expressions-btn" class="sign-mode-tab active"
-              aria-selected="true">Words</button>
+              aria-selected="true">Sign</button>
             <button type="button" role="tab" id="mode-fingerspell-btn" class="sign-mode-tab"
               aria-selected="false">Letters</button>
-            <button type="button" role="tab" id="mode-sentence-btn" class="sign-mode-tab"
-              aria-selected="false">Sentence</button>
+            <button type="button" role="tab" id="mode-sentence-btn" class="sign-mode-tab sr-only"
+              aria-selected="false" style="display: none;">Sentence</button>
           </div>
 
           <!-- Result Row: Word & Confidence Ring -->
@@ -1630,39 +1615,39 @@
               </div>
               <div class="braille-samples-grid">
                 <button type="button" class="braille-sample-chip press" data-action="braille-load-sample"
-                  data-sample="/static/photos/braille-page.jpg" data-sample-name="braille-page.jpg">
-                  <img src="/static/photos/braille-page_lqip.jpg" alt="Embossed Page" class="sample-chip-thumb"
+                  data-sample="/api/samples/braille/DOC001_L1.png" data-sample-name="DOC001_L1.png">
+                  <img src="/api/samples/braille/DOC001_L1.png" alt="Nominal Raking Light Braille Page" class="sample-chip-thumb"
                     loading="lazy">
                   <div class="sample-chip-info">
-                    <span class="sample-chip-name">Embossed Document</span>
-                    <span class="sample-chip-meta">Full Page • High Relief</span>
+                    <span class="sample-chip-name">Embossed Document (L1)</span>
+                    <span class="sample-chip-meta">Raking Light • UEB Grade 1</span>
                   </div>
                 </button>
                 <button type="button" class="braille-sample-chip press" data-action="braille-load-sample"
-                  data-sample="/static/photos/care-braille-access.jpg" data-sample-name="care-braille-access.jpg">
-                  <img src="/static/photos/care-braille-access_lqip.jpg" alt="Clinical Sign" class="sample-chip-thumb"
+                  data-sample="/api/samples/braille/DOC001_L2.png" data-sample-name="DOC001_L2.png">
+                  <img src="/api/samples/braille/DOC001_L2.png" alt="Diffuse Overhead Light Braille Page" class="sample-chip-thumb"
                     loading="lazy">
                   <div class="sample-chip-info">
-                    <span class="sample-chip-name">Clinical Care Access</span>
-                    <span class="sample-chip-meta">Hospital Sign • Directional Light</span>
+                    <span class="sample-chip-name">Overhead Light Sample (L2)</span>
+                    <span class="sample-chip-meta">Diffuse Light • UEB Grade 1</span>
                   </div>
                 </button>
                 <button type="button" class="braille-sample-chip press" data-action="braille-load-sample"
-                  data-sample="/static/photos/tile-braille-embossed.jpg" data-sample-name="tile-braille-embossed.jpg">
-                  <img src="/static/photos/tile-braille-embossed_lqip.jpg" alt="Tactile Tile" class="sample-chip-thumb"
+                  data-sample="/api/samples/braille/DOC001_P1.png" data-sample-name="DOC001_P1.png">
+                  <img src="/api/samples/braille/DOC001_P1.png" alt="Perspective Tilt Braille Page" class="sample-chip-thumb"
                     loading="lazy">
                   <div class="sample-chip-info">
-                    <span class="sample-chip-name">Tactile Embossed Grid</span>
-                    <span class="sample-chip-meta">Embossed Tile • Structured Dots</span>
+                    <span class="sample-chip-name">Mobile Tilt Sample (P1)</span>
+                    <span class="sample-chip-meta">Perspective • UEB Grade 1</span>
                   </div>
                 </button>
                 <button type="button" class="braille-sample-chip press" data-action="braille-load-sample"
-                  data-sample="/static/photos/braille-bg-wide.jpg" data-sample-name="braille-bg-wide.jpg">
-                  <img src="/static/photos/braille-bg-wide_lqip.jpg" alt="Signboard" class="sample-chip-thumb"
+                  data-sample="/api/samples/braille/DOC001_R1.png" data-sample-name="DOC001_R1.png">
+                  <img src="/api/samples/braille/DOC001_R1.png" alt="Slight Rotation Braille Page" class="sample-chip-thumb"
                     loading="lazy">
                   <div class="sample-chip-info">
-                    <span class="sample-chip-name">Signboard Navigation</span>
-                    <span class="sample-chip-meta">Wayfinding • Environmental</span>
+                    <span class="sample-chip-name">Rotated Skew Sample (R1)</span>
+                    <span class="sample-chip-meta">3.5° Skew • UEB Grade 1</span>
                   </div>
                 </button>
               </div>
@@ -1671,6 +1656,7 @@
             <!-- Upload Dropzone -->
             <div class="braille-dropzone-card press" id="braille-dropzone" role="button" tabindex="0"
               aria-label="Drop Braille image here or browse">
+              <img id="braille-dropzone-bg-preview" class="braille-dropzone-bg-preview" alt="" aria-hidden="true">
               <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8338EC" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 8px;">
                 <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -1696,6 +1682,15 @@
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                     <circle cx="12" cy="13" r="4"></circle>
                   </svg> Snap with Camera
+                </button>
+                <button type="button" class="btn-braille-toolbar-primary press" id="braille-dropzone-translate-btn"
+                  data-action="braille-run-translation" style="display: none;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon
+                      points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                    </polygon>
+                  </svg> Translate Image
                 </button>
               </div>
 
@@ -1736,7 +1731,7 @@
                   </svg> Check Quality (IQA)
                 </button>
                 <button type="button" id="translate-braille-btn-visible" class="btn-braille-toolbar-primary press"
-                  data-action="braille-run-translation">
+                  data-action="braille-run-translation" style="display: none;">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <polygon
@@ -2111,38 +2106,7 @@
                 NEURAL VOICE STUDIO 2.0
               </div>
               <h1 class="phrases-h1">Voice hub &amp; speech studio</h1>
-              <p class="phrases-sub">Real-time bilingual captions, neural speech synthesis, and cross-modal sign &amp;
-                Braille bridging.</p>
-            </div>
-            <!-- Sub-Mode Tabs -->
-            <div class="braille-mode-tabs" role="tablist" aria-label="Voice Studio Modes">
-              <button type="button" class="braille-mode-tab active press" id="voice-tab-studio" role="tab"
-                aria-selected="true" data-action="voice-switch-mode" data-mode="studio">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                  <line x1="12" x2="12" y1="19" y2="22" />
-                </svg>
-                <span>Voice Studio</span>
-              </button>
-              <button type="button" class="braille-mode-tab press" id="voice-tab-bridge" role="tab"
-                aria-selected="false" data-action="voice-switch-mode" data-mode="bridge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m18 8-4-4-4 4" />
-                  <path d="M14 4v12a4 4 0 0 1-8 0V8" />
-                </svg>
-                <span>Sign &amp; Braille Bridge</span>
-              </button>
-              <button type="button" class="braille-mode-tab press" id="voice-tab-diagnostics" role="tab"
-                aria-selected="false" data-action="voice-switch-mode" data-mode="diagnostics">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                </svg>
-                <span>Acoustic Diagnostics</span>
-              </button>
+              <p class="phrases-sub">Real-time bilingual speech-to-text captions and natural text-to-speech synthesis.</p>
             </div>
             <!-- Hidden compatibility buttons -->
             <button type="button" id="btn-open-tts" class="sr-only">Open TTS</button>
@@ -2152,71 +2116,6 @@
                SUB-PANE 1: DUAL VOICE STUDIO (STT & TTS)
                ================================================================= -->
           <div id="voice-pane-studio" class="voice-subpane active">
-            <!-- Preloaded Speech Test Samples -->
-            <div class="braille-samples-section">
-              <div class="braille-samples-header">
-                <span class="braille-samples-title">Preloaded Speech &amp; Audio Samples (Click to test
-                  instantly):</span>
-                <span class="braille-samples-hint">Instant simulation without microphone or audio setup</span>
-              </div>
-              <div class="voice-samples-grid">
-                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
-                  data-sample="Emergency: I need medical assistance immediately" data-lang="en-US">
-                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                      stroke="#E63946" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2">
-                      </polygon>
-                      <line x1="12" y1="8" x2="12" y2="12"></line>
-                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                    </svg></span>
-                  <div class="sample-chip-info">
-                    <span class="sample-chip-name">Emergency Assistance</span>
-                    <span class="sample-chip-meta">English • Urgent Triage</span>
-                  </div>
-                </button>
-                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
-                  data-sample="Clinical: Please check patient pulse and oxygen saturation" data-lang="en-US">
-                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                      stroke="#2A9D8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-                    </svg></span>
-                  <div class="sample-chip-info">
-                    <span class="sample-chip-name">Clinical Checkup</span>
-                    <span class="sample-chip-meta">English • Vitals Triage</span>
-                  </div>
-                </button>
-                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
-                  data-sample="জরুরি: আমার তীব্র শ্বাসকষ্ট হচ্ছে, দয়া করে সাহায্য করুন" data-lang="bn-BD">
-                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                      stroke="#006A4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="2" y1="12" x2="22" y2="12"></line>
-                      <path
-                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
-                      </path>
-                    </svg></span>
-                  <div class="sample-chip-info">
-                    <span class="sample-chip-name">জরুরি শ্বাসকষ্ট (বাংলা)</span>
-                    <span class="sample-chip-meta">বাংলা • হাসপাতাল জরুরি</span>
-                  </div>
-                </button>
-                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
-                  data-sample="Accessibility: Where is the nearest wheelchair ramp and tactile pathway?"
-                  data-lang="en-US">
-                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                      stroke="#8338EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="9" cy="4" r="2"></circle>
-                      <path d="M5 19a5 5 0 0 0 9.8-1.5L14 13h4l2 4"></path>
-                      <path d="M10 8.5v5l4 1"></path>
-                    </svg></span>
-                  <div class="sample-chip-info">
-                    <span class="sample-chip-name">Wheelchair Wayfinding</span>
-                    <span class="sample-chip-meta">Accessibility • Direction</span>
-                  </div>
-                </button>
-              </div>
-            </div>
-
             <div class="voice-grid-layout">
               <!-- Left: Speech to Text Live Captions -->
               <div class="voice-captions-card" id="slide-stt">
@@ -2306,28 +2205,6 @@
                   <button type="button" id="stt-srt-btn" class="btn-outline-dark press" data-action="voice-download-srt"
                     style="height: 42px; font-size: 14px; color: var(--ink); border-color: var(--line-2);">Download
                     SRT</button>
-                  <button type="button" id="stt-bridge-sign-btn" class="btn-outline-dark press"
-                    data-action="voice-bridge-sign"
-                    style="height: 42px; font-size: 14px; color: var(--violet); border-color: rgba(131,56,236,0.3);"><svg
-                      width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-                      <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path>
-                      <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"></path>
-                      <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path>
-                      <path
-                        d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15">
-                      </path>
-                    </svg><span>Bridge to Signs</span></button>
-                  <button type="button" id="stt-bridge-braille-btn" class="btn-outline-dark press"
-                    data-action="voice-bridge-braille"
-                    style="height: 42px; font-size: 14px; color: var(--violet); border-color: rgba(131,56,236,0.3);"><svg
-                      width="15" height="15" viewBox="0 0 24 24" fill="currentColor"
-                      style="vertical-align: -2px; margin-right: 4px;">
-                      <circle cx="7" cy="6" r="2.2" />
-                      <circle cx="7" cy="12" r="2.2" />
-                      <circle cx="7" cy="18" r="2.2" />
-                      <circle cx="17" cy="6" r="2.2" />
-                    </svg><span>Bridge to Braille</span></button>
                 </div>
               </div>
 
@@ -2365,75 +2242,7 @@
                   </div>
                 </div>
 
-                <!-- Voice Speed Dial Segmented Control -->
-                <div class="voice-dials-row">
-                  <span class="voice-toolbar-label">Playback Rate:</span>
-                  <div class="tts-speed-bar" role="group" aria-label="Speech Speed">
-                    <button type="button" class="tts-speed-btn press" data-speed="0.75"
-                      data-action="voice-set-tts-speed" data-speed="0.75">0.75x</button>
-                    <button type="button" class="tts-speed-btn active press" data-speed="1.0"
-                      data-action="voice-set-tts-speed" data-speed="1.0">1.0x (Normal)</button>
-                    <button type="button" class="tts-speed-btn press" data-speed="1.25"
-                      data-action="voice-set-tts-speed" data-speed="1.25">1.25x</button>
-                    <button type="button" class="tts-speed-btn press" data-speed="1.5" data-action="voice-set-tts-speed"
-                      data-speed="1.5">1.5x</button>
-                    <button type="button" class="tts-speed-btn press" data-speed="2.0" data-action="voice-set-tts-speed"
-                      data-speed="2.0">2.0x</button>
-                  </div>
-                </div>
-
-                <!-- Quick Phrases Bar -->
-                <div class="voice-quick-phrases">
-                  <span class="voice-toolbar-label" style="margin-bottom: 4px; display: block;"><svg width="14"
-                      height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>Quick Medical &amp; Everyday Phrases:</span>
-                  <div class="voice-chips-scroll">
-                    <button type="button" class="voice-quick-chip press" data-action="voice-insert-phrase"
-                      data-phrase="Emergency! Please call 999 immediately."><svg width="13" height="13"
-                        viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"
-                        stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-                        <path
-                          d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                        <line x1="12" y1="9" x2="12" y2="13" />
-                        <line x1="12" y1="17" x2="12.01" y2="17" />
-                      </svg>Emergency 999</button>
-                    <button type="button" class="voice-quick-chip press" data-action="voice-insert-phrase"
-                      data-phrase="I need to take my prescribed medication now."><svg width="13" height="13"
-                        viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round"
-                        stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-                        <path d="M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
-                        <path d="m8.5 8.5 7 7" />
-                      </svg>Take Medication</button>
-                    <button type="button" class="voice-quick-chip press" data-action="voice-insert-phrase"
-                      data-phrase="Please hold the door, I require wheelchair access."><svg width="13" height="13"
-                        viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round"
-                        stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-                        <circle cx="12" cy="4" r="2" />
-                        <path d="M5 19a4 4 0 0 0 8 0v-4.5a2.5 2.5 0 0 0-5 0V18" />
-                        <path d="M9 13h5l3 7" />
-                      </svg>Wheelchair Access</button>
-                    <button type="button" class="voice-quick-chip press" data-action="voice-insert-phrase"
-                      data-phrase="আমার রক্তের গ্রুপ ও-পজিটিভ, জরুরি রক্ত প্রয়োজন।"><span
-                        class="chip-lang-badge">বাংলা</span>রক্তের গ্রুপ ও-পজিটিভ</button>
-                    <button type="button" class="voice-quick-chip press" data-action="voice-insert-phrase"
-                      data-phrase="আমার কথা বলতে কষ্ট হচ্ছে, আমাকে সাহায্য করুন।"><span
-                        class="chip-lang-badge">বাংলা</span>কথা বলতে কষ্ট হচ্ছে</button>
-                    <button type="button" class="voice-quick-chip press" data-action="voice-insert-phrase"
-                      data-phrase="Hello, nice to meet you. Thank you for your support."><svg width="13" height="13"
-                        viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"
-                        stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" />
-                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
-                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
-                        <path
-                          d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-                      </svg>Hello &amp; Thank you</button>
-                  </div>
-                </div>
-
-                <!-- Textarea -->
+                <!-- Textarea (Primary Text-to-Voice Input Front & Center) -->
                 <label for="tts-input-text" class="sr-only">Text to speak aloud</label>
                 <textarea id="tts-input-text" class="tts-textarea" rows="4"
                   placeholder="Type or paste any text to speak aloud in natural voice..."></textarea>
@@ -2495,167 +2304,93 @@
                       <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
                     </svg><span>Copy text</span></button>
                 </div>
-              </div>
-            </div>
-          </div>
 
-          <!-- =================================================================
-               SUB-PANE 2: VOICE-TO-SIGN & BRAILLE LIVE BRIDGE
-               ================================================================= -->
-          <div id="voice-pane-bridge" class="voice-subpane" style="display: none;">
-            <div class="braille-ref-intro">
-              <div
-                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <div>
-                  <h2 style="margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 800;">
-                    Cross-Modal Voice Bridge</h2>
-                  <p style="margin: 4px 0 0; color: var(--text-2); font-size: 14px;">Instant real-time translation of
-                    spoken voice into ASL Fingerspelling gestures and 6-Dot Unicode Braille.</p>
+                <!-- Voice Speed Dial Segmented Control -->
+                <div class="voice-dials-row">
+                  <span class="voice-toolbar-label">Playback Rate:</span>
+                  <div class="tts-speed-bar" role="group" aria-label="Speech Speed">
+                    <button type="button" class="tts-speed-btn press" data-speed="0.75"
+                      data-action="voice-set-tts-speed" data-speed="0.75">0.75x</button>
+                    <button type="button" class="tts-speed-btn active press" data-speed="1.0"
+                      data-action="voice-set-tts-speed" data-speed="1.0">1.0x (Normal)</button>
+                    <button type="button" class="tts-speed-btn press" data-speed="1.25"
+                      data-action="voice-set-tts-speed" data-speed="1.25">1.25x</button>
+                    <button type="button" class="tts-speed-btn press" data-speed="1.5" data-action="voice-set-tts-speed"
+                      data-speed="1.5">1.5x</button>
+                    <button type="button" class="tts-speed-btn press" data-speed="2.0" data-action="voice-set-tts-speed"
+                      data-speed="2.0">2.0x</button>
+                  </div>
                 </div>
-                <div style="display: flex; gap: 8px;">
-                  <button type="button" class="btn-welcome-primary press" data-action="voice-sync-bridge"
-                    style="height: 38px; font-size: 13px; padding: 0 14px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-                      <polyline points="23 4 23 10 17 10"></polyline>
-                      <polyline points="1 20 1 14 7 14"></polyline>
-                      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                    </svg><span>Sync Current Voice</span>
-                  </button>
-                </div>
+
+
               </div>
             </div>
 
-            <div class="voice-grid-layout">
-              <!-- Bridge Left: ASL Fingerspelling Translation -->
-              <div class="voice-captions-card">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <h3 style="margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 800;"><svg
-                      width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 6px;">
-                      <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" />
-                      <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
-                      <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
+            <!-- Preloaded Speech Test Samples -->
+            <div class="braille-samples-section">
+              <div class="braille-samples-header">
+                <span class="braille-samples-title">Preloaded Speech &amp; Audio Samples (Click to test
+                  instantly):</span>
+                <span class="braille-samples-hint">Instant simulation without microphone or audio setup</span>
+              </div>
+              <div class="voice-samples-grid">
+                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
+                  data-sample="Emergency: I need medical assistance immediately" data-lang="en-US">
+                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="#E63946" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2">
+                      </polygon>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg></span>
+                  <div class="sample-chip-info">
+                    <span class="sample-chip-name">Emergency Assistance</span>
+                    <span class="sample-chip-meta">English • Urgent Triage</span>
+                  </div>
+                </button>
+                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
+                  data-sample="Clinical: Please check patient pulse and oxygen saturation" data-lang="en-US">
+                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="#2A9D8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg></span>
+                  <div class="sample-chip-info">
+                    <span class="sample-chip-name">Clinical Checkup</span>
+                    <span class="sample-chip-meta">English • Vitals Triage</span>
+                  </div>
+                </button>
+                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
+                  data-sample="জরুরি: আমার তীব্র শ্বাসকষ্ট হচ্ছে, দয়া করে সাহায্য করুন" data-lang="bn-BD">
+                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="#006A4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="2" y1="12" x2="22" y2="12"></line>
                       <path
-                        d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-                    </svg>ASL Fingerspelling Stream</h3>
-                  <button type="button" class="btn-micro press" data-route="sign">Open Sign
-                    Translator</button>
-                </div>
-                <p style="margin: 0; color: var(--text-2); font-size: 13px;">Live translation of spoken characters into
-                  American Sign Language manual gestures.</p>
-
-                <div class="voice-bridge-strip" id="voice-bridge-sign-strip">
-                  <span class="braille-empty-hint">Speak in the Voice Studio to render manual alphabet signs</span>
-                </div>
-              </div>
-
-              <!-- Bridge Right: 6-Dot Tactile Braille Cells -->
-              <div class="voice-tts-card">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <h3 style="margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 800;">⠃ Tactile
-                    Braille Cells Stream</h3>
-                  <button type="button" class="btn-micro press" data-route="braille">Open Braille
-                    Studio</button>
-                </div>
-                <p style="margin: 0; color: var(--text-2); font-size: 13px;">UEB Grade 1 and Bengali Bharati Braille dot
-                  matrix representation of spoken audio.</p>
-
-                <div class="voice-bridge-strip" id="voice-bridge-braille-strip">
-                  <span class="braille-empty-hint">Speak in the Voice Studio to render tactile Braille cells</span>
-                </div>
+                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                      </path>
+                    </svg></span>
+                  <div class="sample-chip-info">
+                    <span class="sample-chip-name">জরুরি শ্বাসকষ্ট (বাংলা)</span>
+                    <span class="sample-chip-meta">বাংলা • হাসপাতাল জরুরি</span>
+                  </div>
+                </button>
+                <button type="button" class="voice-sample-chip press" data-action="voice-load-sample"
+                  data-sample="Accessibility: Where is the nearest wheelchair ramp and tactile pathway?"
+                  data-lang="en-US">
+                  <span class="voice-sample-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="#8338EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="4" r="2"></circle>
+                      <path d="M5 19a5 5 0 0 0 9.8-1.5L14 13h4l2 4"></path>
+                      <path d="M10 8.5v5l4 1"></path>
+                    </svg></span>
+                  <div class="sample-chip-info">
+                    <span class="sample-chip-name">Wheelchair Wayfinding</span>
+                    <span class="sample-chip-meta">Accessibility • Direction</span>
+                  </div>
+                </button>
               </div>
             </div>
-          </div>
 
-          <!-- =================================================================
-               SUB-PANE 3: ACOUSTIC HEALTH & TELEMETRY DIAGNOSTICS
-               ================================================================= -->
-          <div id="voice-pane-diagnostics" class="voice-subpane" style="display: none;">
-            <div class="braille-ref-intro">
-              <h2 style="margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 800;">Acoustic
-                Health &amp; Input Telemetry</h2>
-              <p style="margin: 4px 0 0; color: var(--text-2); font-size: 14px;">Clinical audio monitoring, microphone
-                decibel calibration, and speech fluency rate metrics.</p>
-            </div>
-
-            <div class="voice-grid-layout">
-              <!-- Acoustic VU Meter & Microphone Health -->
-              <div class="voice-captions-card">
-                <h3 style="margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 800;"><svg
-                    width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                    stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 6px;">
-                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                    <line x1="12" y1="19" x2="12" y2="23" />
-                    <line x1="8" y1="23" x2="16" y2="23" />
-                  </svg>Microphone Decibel Meter (VU)</h3>
-                <p style="margin: 0; color: var(--text-2); font-size: 13px;">Real-time acoustic input pressure level
-                  with ambient noise threshold detection.</p>
-
-                <div class="vu-meter-wrap">
-                  <div class="vu-meter-bar-track">
-                    <div class="vu-meter-bar-fill" id="vu-meter-fill" style="width: 32%;"></div>
-                  </div>
-                  <div class="vu-meter-labels">
-                    <span>-60 dB (Silence)</span>
-                    <span>-24 dB (Speech)</span>
-                    <span>0 dB (Clipping)</span>
-                  </div>
-                </div>
-
-                <div class="voice-diag-stats">
-                  <div class="diag-stat-card">
-                    <span class="diag-stat-val" id="diag-mic-status">Active</span>
-                    <span class="diag-stat-lbl">Microphone Engine</span>
-                  </div>
-                  <div class="diag-stat-card">
-                    <span class="diag-stat-val" id="diag-sample-rate">48.0 kHz</span>
-                    <span class="diag-stat-lbl">Sampling Frequency</span>
-                  </div>
-                  <div class="diag-stat-card">
-                    <span class="diag-stat-val" id="diag-latency">&lt; 18 ms</span>
-                    <span class="diag-stat-lbl">Audio I/O Latency</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Speech Fluency & Biomarker Tracking -->
-              <div class="voice-tts-card">
-                <h3 style="margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 800;"><svg
-                    width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                    stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 6px;">
-                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                  </svg>Speech Fluency &amp; Biomarkers</h3>
-                <p style="margin: 0; color: var(--text-2); font-size: 13px;">Clinical speech rate indicator for
-                  assistive evaluation of dysarthria or respiratory effort.</p>
-
-                <div class="voice-diag-stats">
-                  <div class="diag-stat-card">
-                    <span class="diag-stat-val" id="diag-wpm-val">128 WPM</span>
-                    <span class="diag-stat-lbl">Speech Rate</span>
-                  </div>
-                  <div class="diag-stat-card">
-                    <span class="diag-stat-val" id="diag-fluency-val">Normal</span>
-                    <span class="diag-stat-lbl">Fluency State</span>
-                  </div>
-                  <div class="diag-stat-card">
-                    <span class="diag-stat-val" id="diag-pause-val">0.3s</span>
-                    <span class="diag-stat-lbl">Mean Pause Duration</span>
-                  </div>
-                </div>
-
-                <div
-                  style="background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); border-radius: 10px; padding: 12px; font-size: 13px; color: #15803d;">
-                  <strong style="display: flex; align-items: center; gap: 6px;"><svg width="15" height="15"
-                      viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"
-                      stroke-linejoin="round" aria-hidden="true">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg> Acoustic Environment Optimal:</strong> Low reverberation, ambient SNR &gt; 22 dB. Speech
-                  recognition operates at peak neural accuracy.
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -4411,8 +4146,8 @@
                     </svg>
                   </div>
                   <div>
-                    <h2 class="settings-card-title">Account &amp; Credentials</h2>
-                    <p class="settings-card-subtitle">Manage session state, identity, and cloud sync</p>
+                    <h2 class="settings-card-title">Workspace &amp; Privacy Mode</h2>
+                    <p class="settings-card-subtitle">Instant access with on-device privacy</p>
                   </div>
                 </div>
 
@@ -4420,18 +4155,14 @@
                   <div class="settings-user-profile-row">
                     <div class="settings-avatar-badge" id="settings-avatar-initials">TR</div>
                     <div class="settings-user-meta">
-                      <div class="settings-user-name" id="settings-user-name">Guest User</div>
-                      <div class="settings-user-email" id="settings-user-email">Offline local storage mode</div>
+                      <div class="settings-user-name" id="settings-user-name">Transify User</div>
+                      <div class="settings-user-email" id="settings-user-email">Instant access • No login required</div>
                       <div class="settings-status-pill" id="settings-session-status">
                         <span class="status-dot"></span>
-                        <span>Offline Edge Mode (Private)</span>
+                        <span>On-Device Mode (Private)</span>
                       </div>
                     </div>
                   </div>
-                  <button type="button" id="btn-settings-auth" class="btn-settings-auth-action press"
-                    data-action="settings-auth-action">
-                    Sign In / Register
-                  </button>
                 </div>
               </div>
 
@@ -5546,94 +5277,6 @@
     </nav>
   </aside>
 
-  <!-- ==========================================================================
-       AUTHENTICATION SHEET MODAL (Login & Sign Up)
-       ========================================================================== -->
-  <div class="auth-sheet-container" id="auth-sheet-container" role="dialog" aria-modal="true"
-    aria-label="Sign In or Sign Up">
-    <div class="auth-sheet-backdrop" id="auth-sheet-backdrop" data-action="close-auth"></div>
-    <div class="auth-sheet-card" id="auth-sheet-card">
-      <div class="auth-card-header">
-        <div>
-          <h2 class="auth-card-title" id="auth-heading-title">Welcome Back!</h2>
-          <p style="margin: 4px 0 0; color: var(--text-2); font-size: 14px;" id="auth-heading-subtitle">Sign in to your
-            Transify account</p>
-        </div>
-        <button type="button" class="btn-outline-dark press"
-          style="border: none; font-size: 20px; font-weight: 700; color: var(--text-2);" data-action="close-auth"
-          aria-label="Close form">×</button>
-      </div>
-
-      <div class="auth-tabs-row" role="tablist">
-        <button type="button" class="auth-tab-btn active" id="tab-login" role="tab" aria-selected="true">Login</button>
-        <button type="button" class="auth-tab-btn" id="tab-signup" role="tab" aria-selected="false">Sign Up</button>
-      </div>
-
-      <div id="auth-alert" style="display: none; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600;"
-        role="alert"></div>
-
-      <form id="auth-form" data-action="auth-form-submit">
-        <div class="auth-input-group">
-          <div id="group-fullname" style="display: none;">
-            <input type="text" id="input-fullname" class="auth-text-input" placeholder="Full name">
-          </div>
-          <input type="email" id="input-email" class="auth-text-input" placeholder="Email address" required>
-          <div style="position: relative;">
-            <input type="password" id="input-password" class="auth-text-input" placeholder="Password" required>
-            <button type="button" id="eye-icon" data-action="auth-toggle-password"
-              style="position: absolute; right: 12px; top: 14px; background: none; border: none; color: var(--text-2); font-size: 14px; font-weight: 600; cursor: pointer;">Show</button>
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0;">
-          <label
-            style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); cursor: pointer;">
-            <input type="checkbox" id="remember-me" checked>
-            <span id="remember-label-text">Remember me</span>
-          </label>
-          <a href="javascript:void(0)" id="forgot-password-link" role="button"
-            style="font-size: 14px; color: var(--violet); font-weight: 600;" data-action="auth-forgot-password">Forgot
-            password?</a>
-        </div>
-
-        <button type="submit" class="auth-submit-btn press" id="auth-submit-btn" style="width: 100%;">
-          <span id="btn-text">Sign In</span>
-        </button>
-
-        <!-- Divider -->
-        <div class="auth-split-line"
-          style="display: flex; align-items: center; text-align: center; margin: 12px 0; color: var(--text-3); font-size: 13px;">
-          <span style="flex: 1; border-bottom: 1px solid var(--line);"></span>
-          <span style="padding: 0 10px; font-weight: 600;">or continue with</span>
-          <span style="flex: 1; border-bottom: 1px solid var(--line);"></span>
-        </div>
-
-        <!-- Continue with Google Social Button -->
-        <button type="button" class="auth-google-action press" id="google-login-btn" data-action="google-login"
-          style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-1, #fff); color: var(--text-1); font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background 0.2s, border-color 0.2s;">
-          <svg viewBox="0 0 24 24" width="20" height="20" style="flex-shrink: 0;">
-            <path fill="#4285F4"
-              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-            <path fill="#34A853"
-              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-            <path fill="#FBBC05"
-              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-            <path fill="#EA4335"
-              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-          </svg>
-          <span>Continue with Google</span>
-        </button>
-
-        <div style="text-align: center; margin-top: 14px; font-size: 14px; color: var(--text-2);">
-          <span id="switch-prompt-text">Don't have an account?</span>
-          <a href="javascript:void(0)" id="switch-prompt-link" role="button"
-            style="color: var(--violet); font-weight: 700; margin-left: 4px;" data-action="auth-switch-tab"
-            data-tab-id="tab-signup">Create one</a>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Telemetry & Dashboard Hidden Structural Elements -->
   <div id="dashboard-container" style="display: none;" aria-hidden="true">
     <div id="system-status-badge">System Healthy</div>
@@ -5674,14 +5317,10 @@
         <div class="profile-section-card user-card">
           <div class="user-info-row">
             <div class="user-meta-col">
-              <span class="profile-meta-label">Signed in as</span>
-              <div class="profile-name" id="profile-name-text">Guest User</div>
-              <div class="profile-email" id="profile-email-text">Offline Edge Session</div>
+              <span class="profile-meta-label">Active Mode</span>
+              <div class="profile-name" id="profile-name-text">Transify User</div>
+              <div class="profile-email" id="profile-email-text">Instant Access • On-device Privacy</div>
             </div>
-            <button type="button" class="btn-profile-auth press" id="btn-profile-auth-action"
-              data-action="profile-auth-action">
-              Sign In
-            </button>
           </div>
         </div>
 
@@ -5770,15 +5409,26 @@
       </div>
     </div>
   </div>
-  <!-- Floating AI Chatbot Quick Trigger -->
-  <a href="#chat" class="floating-chat-btn press" id="floating-chat-btn" aria-label="Open AI Chatbot">
-    <div class="floating-chat-icon">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"
+  <!-- Floating AI Chatbot Quick Trigger (Always Floating Bot Icon) -->
+  <a href="#chat" class="floating-chat-btn press" id="floating-chat-btn" aria-label="Open AI Chatbot" title="AI Assistant">
+    <div class="floating-chat-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9"
         stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
-        <path d="M4 11a8 8 0 0 1 16 0c0 3.2-1.5 5.5-3.5 7.2L17 21l-3.5-1.5A7.9 7.9 0 0 1 4 11z" />
-        <circle cx="9" cy="11" r="1.2" fill="#ffffff" />
-        <circle cx="15" cy="11" r="1.2" fill="#ffffff" />
+        <!-- Bot Antenna -->
+        <line x1="12" y1="2" x2="12" y2="5" />
+        <circle cx="12" cy="2" r="1" fill="#FFCB05" stroke="none" />
+        <!-- Bot Head -->
+        <rect x="4" y="5" width="16" height="13" rx="4" fill="rgba(131, 56, 236, 0.28)" />
+        <!-- Bot Ears -->
+        <line x1="2" y1="10" x2="4" y2="10" />
+        <line x1="20" y1="10" x2="22" y2="10" />
+        <!-- Bot Eyes -->
+        <circle cx="9" cy="11" r="1.5" fill="#FFCB05" stroke="none" />
+        <circle cx="15" cy="11" r="1.5" fill="#FFCB05" stroke="none" />
+        <!-- Bot Mouth -->
+        <path d="M9 14.5h6" />
+        <!-- Bot Neck / Base -->
+        <path d="M8 18v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2" />
       </svg>
     </div>
     <span class="floating-chat-label">AI Assistant</span>
@@ -5833,8 +5483,8 @@
     </svg>
   </button>
 
-  <!-- Floating Quick Actions: WhatsApp & Email Support -->
-  <div class="floating-quick-actions" id="floating-quick-actions">
+  <!-- Floating Quick Actions: WhatsApp & Email Support (Home Page Only) -->
+  <div class="floating-quick-actions" id="floating-quick-actions" style="display: none;">
     <a href="https://wa.me/8801700000000?text=Hello%20Transify%20Team%2C%20I%20have%20an%20inquiry%20regarding%20Transify%202.0"
       target="_blank" rel="noopener noreferrer" class="floating-whatsapp-btn press" id="floating-whatsapp-btn"
       aria-label="Chat with Support on WhatsApp" title="Chat on WhatsApp">
@@ -6048,7 +5698,7 @@
   </div>
 
   <!-- Client Application Scripts -->
-  <script src="/static/app.js?v=20261125_pro_ui_v17"></script>
+  <script src="/static/app.js?v=20261213_geo_v44"></script>
   <script src="/static/care.js?v=20261120_careanywhere"></script>
 </body>
 
