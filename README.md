@@ -1,8 +1,15 @@
 # Transify 2.0 — AI-Powered Accessible Multi-Modal Communication & Clinical Triage Platform
 
+[![Live Deployment](https://img.shields.io/badge/Live%20App-Railway%20Online-22c55e?style=for-the-badge)](https://transify20-production.up.railway.app)
+[![API Docs](https://img.shields.io/badge/API%20Docs-Swagger%20UI-009688?style=for-the-badge)](https://transify20-production.up.railway.app/docs)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-ASGI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Accessibility](https://img.shields.io/badge/WCAG%202.1-AAA%20Compliant-8338ec?style=for-the-badge)](docs/WEBSITE_AND_SECURITY_REPORT.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-ffcb05?style=for-the-badge)](README.md)
+
 > **Tagline:** *Breaking Communication Barriers through Artificial Intelligence.*  
-> **Status:** Production Ready · 6 Modules Deployed · Automated Tests & QA Verified  
-> **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app) · [API Docs](https://transify20-production.up.railway.app/docs) · [Health Check](https://transify20-production.up.railway.app/api/health)
+> **Status:** Production Ready · 6 Modules Deployed · 102 API & Web Routes · Security & QA Verified  
+> **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app) · [Swagger API Docs](https://transify20-production.up.railway.app/docs) · [Health Check](https://transify20-production.up.railway.app/api/health) · [Website & Security Report](docs/WEBSITE_AND_SECURITY_REPORT.md)
 
 ---
 
@@ -237,6 +244,23 @@ Transify_2.0/
 - **Screen Reader Announcements:** Dedicated `aria-live="polite"` regions for real-time auditory notifications.
 - **Zero Heavy Frameworks:** Pure vanilla JavaScript and modular CSS for lightweight, zero-latency execution.
 - **Privacy-First:** Translations, medical inquiries, and sessions remain strictly protected.
+
+---
+
+## 📄 Documentation, Security & QA Reports
+
+| Document | Scope & Contents | Link |
+|---|---|---|
+| **Website & Security Report** | Full website route map (102 routes), live Railway header checkup, security controls, and recommendations | [docs/WEBSITE_AND_SECURITY_REPORT.md](docs/WEBSITE_AND_SECURITY_REPORT.md) |
+| **Security Audit Report** | SQLi, XSS, CSRF, Argon2id, RBAC/IDOR, path traversal, and audit hash-chain verification | [QA-REPORT/SECURITY-AUDIT.md](QA-REPORT/SECURITY-AUDIT.md) |
+| **SQA Report** | Comprehensive software quality assurance findings and system verification | [QA-REPORT/SQA-REPORT.md](QA-REPORT/SQA-REPORT.md) |
+| **Executive Test Summary** | Automated test execution metrics (219/229 backend/API/security tests passed) | [QA-REPORT/TEST-SUMMARY.md](QA-REPORT/TEST-SUMMARY.md) |
+| **Bug Report & Test Cases** | Detailed bug log and test case matrix | [QA-REPORT/BUG-REPORT.md](QA-REPORT/BUG-REPORT.md) · [QA-REPORT/TEST-CASES.md](QA-REPORT/TEST-CASES.md) |
+| **Architecture & PRD V2** | System architecture V2, product requirements, and roadmap | [docs/SYSTEM_ARCHITECTURE_V2.md](docs/SYSTEM_ARCHITECTURE_V2.md) · [docs/TRANSIFY_PRD_V2.md](docs/TRANSIFY_PRD_V2.md) |
+| **Sign & Braille Specs** | API specs, model cards, and evaluation reports | [docs/SIGN_API_SPECIFICATION.md](docs/SIGN_API_SPECIFICATION.md) · [docs/BRAILLE_API_SPECIFICATION.md](docs/BRAILLE_API_SPECIFICATION.md) |
+| **Transify Care Docs** | Clinical PRD, triage safety, privacy, and RAG design | [docs/TRANSIFY_CARE_PRD.md](docs/TRANSIFY_CARE_PRD.md) · [docs/TRANSIFY_CARE_TRIAGE_SAFETY.md](docs/TRANSIFY_CARE_TRIAGE_SAFETY.md) |
+| **Complete Technical Audit** | End-to-end engineering and AI prompt documentation | [TRANSIFY_2_0_COMPLETE_TECHNICAL_AUDIT.md](TRANSIFY_2_0_COMPLETE_TECHNICAL_AUDIT.md) |
+| **Android Mobile Guide** | WebView / TWA Android build instructions | [ANDROID_BUILD_GUIDE.md](ANDROID_BUILD_GUIDE.md) |
 
 ---
 
