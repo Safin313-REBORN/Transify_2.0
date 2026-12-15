@@ -2,7 +2,8 @@
 
 **Report Date:** 2026-12-15  
 **Hackathon:** AI Builders Congress Hackathon (Healthcare, Accessibility & Agentic AI)  
-**Team / Contributors:** Saharia Hassan Safin (`Safin313-REBORN`) & Abrar Afick (`Abrarafick`)  
+**Team:** Alpha Nexus  
+**Development Contributors:** Saharia Hassan Safin (`Safin313-REBORN`) & Md. Abrar Afick Saad (`Abrarafick`)  
 **Repository:** [Safin313-REBORN/Transify_2.0](https://github.com/Safin313-REBORN/Transify_2.0)  
 **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app)  
 **API Documentation (Swagger/OpenAPI):** [https://transify20-production.up.railway.app/docs](https://transify20-production.up.railway.app/docs)  

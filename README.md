@@ -288,10 +288,11 @@ Transify_2.0/
 
 ---
 
-## 👥 Team & Contributors
+## 👥 Team Alpha Nexus — Contributors
 
-- **Saharia Hassan Safin** (`Safin313-REBORN`) — Repository Maintainer, Deployment, Security Hardening & Full-Stack Integration
-- **Abrar Afick** (`Abrarafick`) — Core Transify App Architecture, ML Pipelines & Documentation
+- **Team:** **Alpha Nexus**
+- **Saharia Hassan Safin** ([Safin313-REBORN](https://github.com/Safin313-REBORN)) — Development, Deployment, Security Hardening & Full-Stack Integration
+- **Md. Abrar Afick Saad** ([Abrarafick](https://github.com/Abrarafick)) — Development, Core Transify App Architecture, ML Pipelines & Documentation
 
 ---
 
