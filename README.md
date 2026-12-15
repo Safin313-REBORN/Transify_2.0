@@ -1,8 +1,19 @@
 # Transify 2.0 — AI-Powered Accessible Multi-Modal Communication & Clinical Triage Platform
 
 > **Tagline:** *Breaking Communication Barriers through Artificial Intelligence.*  
-> **Status:** Production Ready · 6 Modules Deployed · 62+ Automated Tests Passing  
-> **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app)
+> **Status:** Production Ready · 6 Modules Deployed · Automated Tests & QA Verified  
+> **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app) · [API Docs](https://transify20-production.up.railway.app/docs) · [Health Check](https://transify20-production.up.railway.app/api/health)
+
+---
+
+## 🎬 Transify 2.0 — Final Film
+
+Watch the official **Transify 2.0** showcase film demonstrating live Sign Language translation (ASL & BdSL), Optical Braille Recognition, Speech-to-Text / Text-to-Speech, Transify Care clinical triage, and the offline-first AI Chatbot:
+
+- **Watch / Download Final Film:** [TRANSIFY_2_0_FINAL_FILM.mp4](pitch-production/TRANSIFY_2_0_FINAL_FILM.mp4) (`1920×1080` Full HD · `24 fps` · `H.264 / AAC` · `2m 49s`)
+- **Production Assets:** [Storyboard](pitch-production/storyboard.md) · [Narration](pitch-production/narration.md) · [Demo Script](pitch-production/demo-script.md)
+
+<video src="https://github.com/Safin313-REBORN/Transify_2.0/raw/main/pitch-production/TRANSIFY_2_0_FINAL_FILM.mp4" controls width="100%"></video>
 
 ---
 
@@ -191,6 +202,8 @@ Test Coverage Includes:
 
 ```
 Transify_2.0/
+├── android/                    # Android WebView / TWA mobile wrapper & Gradle build
+├── assets/                     # MediaPipe hand_landmarker.task & runtime assets
 ├── data/                       # Datasets, annotations, SQLite database (SHA-256 verified)
 │   ├── braille/                # Braille character samples and splits
 │   ├── sign/                   # Sign landmark data and splits
@@ -199,6 +212,8 @@ Transify_2.0/
 ├── models/                     # Trained model artifacts and manifests
 │   ├── braille/                # Braille cell localizer & 6-dot classifier
 │   └── sign/                   # HaGRID & ASL 24-class models
+├── pitch-production/           # Official final film (TRANSIFY_2_0_FINAL_FILM.mp4) & scripts
+├── QA-REPORT/                  # SQA, security audit, bug reports, and test summaries
 ├── src/                        # Core source code
 │   ├── api/                    # FastAPI endpoints, MCP routers, TTS engines
 │   ├── braille/                # OBR vision pipeline and UEB decoder
