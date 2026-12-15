@@ -9,7 +9,7 @@
 
 > **Tagline:** *Breaking Communication Barriers through Artificial Intelligence.*  
 > **Status:** Production Ready · 6 Modules Deployed · 102 API & Web Routes · Security & QA Verified  
-> **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app) · [Swagger API Docs](https://transify20-production.up.railway.app/docs) · [Health Check](https://transify20-production.up.railway.app/api/health) · [Website & Security Report](docs/WEBSITE_AND_SECURITY_REPORT.md)
+> **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app) · [Swagger API Docs](https://transify20-production.up.railway.app/docs) · [Health Check](https://transify20-production.up.railway.app/api/health) · [Project & Security Report (.docx)](docs/Transify_2.0_Project_and_Security_Report.docx) · [Markdown Report](docs/WEBSITE_AND_SECURITY_REPORT.md)
 
 ---
 
@@ -251,7 +251,8 @@ Transify_2.0/
 
 | Document | Scope & Contents | Link |
 |---|---|---|
-| **Website & Security Report** | Full website route map (102 routes), live Railway header checkup, security controls, and recommendations | [docs/WEBSITE_AND_SECURITY_REPORT.md](docs/WEBSITE_AND_SECURITY_REPORT.md) |
+| **Full Project & Security Report (.docx)** | Word report covering Concept, Idea, Problem, Solution, Tools, Data Taken, Test Cases, Live Website Situation, Lackings & Security Checkup | [docs/Transify_2.0_Project_and_Security_Report.docx](docs/Transify_2.0_Project_and_Security_Report.docx) |
+| **Website & Security Report (.md)** | Full website route map (102 routes), live Railway header checkup, security controls, and recommendations | [docs/WEBSITE_AND_SECURITY_REPORT.md](docs/WEBSITE_AND_SECURITY_REPORT.md) |
 | **Security Audit Report** | SQLi, XSS, CSRF, Argon2id, RBAC/IDOR, path traversal, and audit hash-chain verification | [QA-REPORT/SECURITY-AUDIT.md](QA-REPORT/SECURITY-AUDIT.md) |
 | **SQA Report** | Comprehensive software quality assurance findings and system verification | [QA-REPORT/SQA-REPORT.md](QA-REPORT/SQA-REPORT.md) |
 | **Executive Test Summary** | Automated test execution metrics (219/229 backend/API/security tests passed) | [QA-REPORT/TEST-SUMMARY.md](QA-REPORT/TEST-SUMMARY.md) |
