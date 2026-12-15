@@ -1,5 +1,6 @@
 # Transify 2.0 — AI-Powered Accessible Multi-Modal Communication & Clinical Triage Platform
 
+[![AI Builders Congress Hackathon](https://img.shields.io/badge/Hackathon-AI%20Builders%20Congress-ff6b35?style=for-the-badge)](README.md)
 [![Live Deployment](https://img.shields.io/badge/Live%20App-Railway%20Online-22c55e?style=for-the-badge)](https://transify20-production.up.railway.app)
 [![API Docs](https://img.shields.io/badge/API%20Docs-Swagger%20UI-009688?style=for-the-badge)](https://transify20-production.up.railway.app/docs)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
@@ -101,34 +102,56 @@ Transify 2.0 integrates **six dedicated AI and clinical modules** with zero clou
 
 ---
 
+## 🏆 AI Builders Congress Hackathon — Judge's 2-Minute Live Demo Guide
+
+- **Event:** AI Builders Congress Hackathon  
+- **Track Focus:** AI for Social Good · Healthcare, Accessibility & Agentic AI (MCP)  
+- **Live App:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app)
+
+Test all core capabilities on the live deployment in under 2 minutes:
+1. **Sign Translator (`/sign`):** Open **Sign Translator**, toggle between **ASL** and **BdSL**, and test live hand-landmark recognition or A–Z fingerspelling with the 98% Decision Gateway.
+2. **Optical Braille Recognition (`/braille`):** Select any built-in Braille sample (`braille_book.jpg`, `braille_closeup.jpg`) or toggle the **6-dot tactile matrix** to decode UEB Grade 1 and export `.txt` / `.brf`.
+3. **Transify Care Clinical Triage (`/care`):** Submit a critical symptom (e.g. `"crushing chest pain"`) to observe deterministic **RED** emergency escalation (`999` / `16263`), or a mild symptom to see **GREEN** routine routing.
+4. **Offline AI Chatbot (`/chat`) & Voice (`/voice`):** Ask a question in English or Bengali (`bn-BD`) and test Speech-to-Text / Text-to-Speech (with strict Zero Auto-Audio enforcement).
+5. **Interactive API & MCP Server (`/docs`):** Inspect **102 live endpoints** at [`/docs`](https://transify20-production.up.railway.app/docs) and MCP JSON-RPC 2.0 tools at `/api/mcp/tools`.
+
+---
+
+## 🌍 Social Impact, Scalability & SDG Alignment
+
+- **UN SDG 3 (Good Health & Well-Being):** Deterministic WHO/Merck emergency triage, Bangladesh `999` / `16263` escalation, Zipline cold-chain drone dispatch, and ChronicCare insulin/polypharmacy safeguards.
+- **UN SDG 10 (Reduced Inequalities):** Bridges communication for Deaf, hard-of-hearing (ASL & BdSL), blind/visually impaired (UEB Grade 1 Braille), and non-verbal communities in low-bandwidth regions.
+- **Offline-First Edge Architecture:** Runs locally on commodity CPUs (`< 15 ms` high-confidence gateway) without mandatory cloud API lock-in, preserving user privacy.
+
+---
+
 ## 🏛️ System Architecture
 
-```
-+------------------------------------------------------------------------------------+
-|                               TRANSIFY 2.0 PLATFORM                                |
-|                                                                                    |
-|  +----------------+  +----------------+  +---------------+  +--------------------+ |
-|  | 1. HAND SIGN AI|  | 2. BRAILLE OBR |  | 3. SPEECH-TEXT|  | 5. TRANSIFY CARE   | |
-|  | MediaPipe 3D   |  | CLAHE Preproc  |  | Web Speech STT|  | WHO/Merck Triage   | |
-|  | 24 ASL/BdSL    |  | 6-Dot Explorer |  | Live Captions |  | Zipline Drone Med | |
-|  | Target Box Gate|  | UEB Grade 1 Gen|  | TTS Audio Out |  | ChronicCare Safe| |
-|  +--------+-------+  +--------+-------+  +-------+-------+  +---------+----------+ |
-|           |                   |                  |                    |            |
-|           v                   v                  v                    v            |
-|  +-------------------------------------------------------------------------------+ |
-|  |               MODEL CONTEXT PROTOCOL (MCP) & 98% DECISION GATEWAY             | |
-|  |   - Local Model Direct Answer (Confidence >= 98%)                             | |
-|  |   - MCP Server Agent Disambiguation (Confidence < 98% / Ambiguity)            | |
-|  |   - JSON-RPC 2.0 Endpoints: /api/mcp, /mcp, /api/mcp/tools                    | |
-|  +---------------------------------------+---------------------------------------+ |
-|                                          |                                         |
-|                                          v                                         |
-|  +-------------------------------------------------------------------------------+ |
-|  |                  FastAPI ASGI Backend & Argon2 Secure Auth                    | |
-|  |                SQLite Local Storage (Verified SHA-256 Invariant)              | |
-|  |               Responsive WCAG 2.1 AAA High-Contrast Web Interface            | |
-|  +-------------------------------------------------------------------------------+ |
-+------------------------------------------------------------------------------------+
+```mermaid
+flowchart TB
+    UI["WCAG 2.1 AAA Web App (HTML5 / CSS3 / Vanilla ES6+) & Android TWA"]
+    API["FastAPI ASGI Backend (102 Routes) + Security Middleware (CSP, HSTS, CSRF, Argon2id)"]
+
+    subgraph MODULES["6 Core AI & Clinical Modules"]
+        M1["1. Sign AI\nMediaPipe + 24 ASL/BdSL\nA-Z Fingerspelling"]
+        M2["2. Braille OBR\nCLAHE + ExtraTrees\nUEB Grade 1 & BRF"]
+        M3["3. Voice Hub\nWeb Speech STT/TTS\nZero Auto-Audio"]
+        M4["4. Transify Care\nWHO/Merck Triage\nChronicCare & Zipline"]
+        M5["5. AI Chatbot\nOffline Knowledge\nEnglish & Bengali"]
+    end
+
+    GATE{"98% Decision Gateway"}
+    MCP["MCP Server (JSON-RPC 2.0)\n/api/mcp & /mcp"]
+    DB[("SQLite (data/transify.db)\nSHA-256 Audit Hash Chain")]
+
+    UI --> API
+    API --> MODULES
+    M1 --> GATE
+    M2 --> GATE
+    GATE -->|">= 98% Confidence (<15ms)"| API
+    GATE -->|"< 98% Ambiguous"| MCP
+    MCP --> API
+    API --> DB
 ```
 
 ---
@@ -265,9 +288,16 @@ Transify_2.0/
 
 ---
 
+## 👥 Team & Contributors
+
+- **Saharia Hassan Safin** (`Safin313-REBORN`) — Repository Maintainer, Deployment, Security Hardening & Full-Stack Integration
+- **Abrar Afick** (`Abrarafick`) — Core Transify App Architecture, ML Pipelines & Documentation
+
+---
+
 ## 📄 License & Acknowledgments
 
-- **License:** MIT License. Free for educational, research, and assistive deployment.
+- **License:** [MIT License](LICENSE). Free for educational, research, and assistive deployment.
 - **HaGRID Dataset:** Kapitanov et al. (HAnd Gesture Recognition Image Dataset).
 - **ICEB Standards:** Unified English Braille (UEB) Rules, 3rd Edition (2024).
 - **MediaPipe:** Google MediaPipe HandLandmarker.

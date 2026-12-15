@@ -104,11 +104,14 @@ else:
     )
 
 
+_RAILWAY_CGNAT_NET = ipaddress.ip_network("100.64.0.0/10")
+
+
 def is_trusted_proxy_host(client_host: Optional[str]) -> bool:
     """
     Check if the immediate peer client is a trusted proxy or loopback/private network.
     Railway Hikari edge router runs on Railway's internal overlay network, forwarding
-    requests from RFC 1918 private subnets or localhost to container.
+    requests from RFC 1918 private subnets, RFC 6598 CGNAT (100.64.0.0/10), or localhost.
     """
     if not client_host:
         return False
@@ -116,7 +119,12 @@ def is_trusted_proxy_host(client_host: Optional[str]) -> bool:
         return True
     try:
         ip = ipaddress.ip_address(client_host)
-        return ip.is_loopback or ip.is_private
+        return (
+            ip.is_loopback
+            or ip.is_private
+            or ip.is_link_local
+            or (ip.version == 4 and ip in _RAILWAY_CGNAT_NET)
+        )
     except ValueError:
         return False
 

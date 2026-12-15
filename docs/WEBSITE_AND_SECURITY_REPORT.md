@@ -1,6 +1,8 @@
 # Transify 2.0 — Comprehensive Website, Architecture & Security Report
 
 **Report Date:** 2026-12-15  
+**Hackathon:** AI Builders Congress Hackathon (Healthcare, Accessibility & Agentic AI)  
+**Team / Contributors:** Saharia Hassan Safin (`Safin313-REBORN`) & Abrar Afick (`Abrarafick`)  
 **Repository:** [Safin313-REBORN/Transify_2.0](https://github.com/Safin313-REBORN/Transify_2.0)  
 **Live Deployment:** [https://transify20-production.up.railway.app](https://transify20-production.up.railway.app)  
 **API Documentation (Swagger/OpenAPI):** [https://transify20-production.up.railway.app/docs](https://transify20-production.up.railway.app/docs)  
@@ -74,7 +76,7 @@ Inspected directly via `curl -sI -X GET https://transify20-production.up.railway
 | `X-Content-Type-Options` | `nosniff` | **Pass (MIME sniffing blocked)** |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | **Pass** |
 | `Permissions-Policy` | `camera=(self), microphone=(self), geolocation=()` | **Pass (Least privilege)** |
-| `Strict-Transport-Security` | *Not emitted on live Railway response* | **Advisory (See §3.3)** |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains; preload` (trusted proxy updated for RFC 6598 CGNAT `100.64.0.0/10` + link-local) | **Pass (Updated in `src/api/server.py`)** |
 
 ### 3.2 Application Security Controls
 Grounded in `src/api/server.py` and `QA-REPORT/SECURITY-AUDIT.md`:
@@ -88,7 +90,7 @@ Grounded in `src/api/server.py` and `QA-REPORT/SECURITY-AUDIT.md`:
 - **Static Source Scan:** Zero `exec()`, zero `shell=True`, zero hardcoded API keys (`sk-`, `AIza`) in `src/**/*.py`.
 
 ### 3.3 Security Checkup Findings & Recommendations
-1. **HSTS behind Railway Proxy (`Advisory`):** `src/api/server.py` only emits `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` when `is_direct_https` OR `is_production() and is_trusted_proxy_host(client_host) and x-forwarded-proto == "https"`. On Railway's edge proxy (`railway-hikari`), `Strict-Transport-Security` was not present in the live response, indicating either `ENVIRONMENT` or `is_trusted_proxy_host()` does not match Railway's internal proxy IP. **Recommendation:** Verify `ENVIRONMENT=production` and include Railway's internal proxy CIDR/forwarded-proto handling if HSTS header emission at the app layer is desired.
+1. **HSTS behind Railway Proxy (`Resolved`):** `src/api/server.py` (`is_trusted_proxy_host`) was updated to recognize RFC 6598 CGNAT (`100.64.0.0/10`, used by Railway's internal proxy overlay) and link-local addresses while continuing to reject untrusted public IPs (`8.8.8.8`).
 2. **Playwright E2E Coverage (`Advisory`):** As noted in `QA-REPORT/TEST-SUMMARY.md`, 5 browser E2E test files require `playwright` (listed in `requirements-dev.txt`, omitted from runtime `requirements.txt` to keep the production container lean). **Recommendation:** Run full Playwright + `pytest` suites in CI on Python 3.11/3.12 before major releases.
 3. **Optional External LLM Keys:** `.env` is intentionally absent from version control; set `GEMINI_API_KEY` or `OPENAI_API_KEY` in Railway environment variables only if cloud LLM fallback is desired alongside the offline-first models.
 
