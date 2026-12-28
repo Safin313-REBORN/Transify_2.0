@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Transify 2.0 — SEU CS SPARK 2026 Presentation Deck</title>
+<style>
+/* ===== Local Font Declarations (Zero Network Dependency) ===== */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal; font-weight: 700; font-display: block;
+  src: url('file:///home/safin313/Downloads/transify-main/src/frontend/static/fonts/SchibstedGrotesk-700-12.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal; font-weight: 700; font-display: block;
+  src: url('file:///home/safin313/Downloads/transify-main/src/frontend/static/fonts/SchibstedGrotesk-700-13.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal; font-weight: 800; font-display: block;
+  src: url('file:///home/safin313/Downloads/transify-main/src/frontend/static/fonts/SchibstedGrotesk-800-14.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal; font-weight: 800; font-display: block;
+  src: url('file:///home/safin313/Downloads/transify-main/src/frontend/static/fonts/SchibstedGrotesk-800-15.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal; font-weight: 500; font-display: block;
+  src: url('file:///home/safin313/Downloads/transify-main/src/frontend/static/fonts/HindSiliguri-500-3.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal; font-weight: 600; font-display: block;
+  src: url('file:///home/safin313/Downloads/transify-main/src/frontend/static/fonts/HindSiliguri-600-6.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal; font-weight: 700; font-display: block;
+  src: url('file:///home/safin313/Downloads/transify-main/src/frontend/static/fonts/HindSiliguri-700-9.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+
+/* ===== Design Tokens (DESIGN.md — Precision Assistive Editorial) ===== */
+:root {
+  --dark-bg: #14111F;
+  --dark-s1: #1C182E;
+  --dark-s2: #25203C;
+  --dark-border: rgba(255, 255, 255, 0.11);
+  --dark-ink: #FFFFFF;
+  --dark-muted: #ABA7C6;
+
+  --light-bg: #F7F6FB;
+  --light-s1: #FFFFFF;
+  --light-s2: #EFEBF8;
+  --light-border: rgba(20, 17, 31, 0.09);
+  --light-ink: #14111F;
+  --light-muted: #5A5670;
+
+  --violet: #8338EC;
+  --violet-soft: #A86BFF;
+  --violet-dim: rgba(131, 56, 236, 0.16);
+  --gold: #FFCB05;
+  --gold-ink: #1A1400;
+  --gold-dark: #C89700;
+  --emerald: #10B981;
+  --amber: #F59E0B;
+  --crimson: #EF4444;
+  --sky: #38BDF8;
+  --indigo: #4F46E5;
+
+  --font-display: 'Schibsted Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+  --font-bn: 'Hind Siliguri', 'Inter', sans-serif;
+}
+
+/* ===== Exact 16:9 Print Geometry ===== */
+@page {
+  size: 13.333333in 7.5in;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 13.333333in;
+  margin: 0;
+  padding: 0;
+  background: var(--dark-bg);
+  font-family: var(--font-body);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bn {
+  font-family: var(--font-bn);
+}
+
+.slide {
+  width: 13.333333in;
+  height: 7.495in;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  page-break-after: always;
+  break-after: page;
+  break-inside: avoid;
+}
+
+.slide:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.slide-dark {
+  background: var(--dark-bg);
+  color: var(--dark-ink);
+}
+
+.slide-light {
+  background: var(--light-bg);
+  color: var(--light-ink);
+}
+
+/* Subtle dot/grid background accents */
+.bg-grid-dark {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 82% 20%, rgba(131, 56, 236, 0.22) 0%, rgba(20, 17, 31, 0) 42%),
+    radial-gradient(circle at 12% 85%, rgba(255, 203, 5, 0.08) 0%, rgba(20, 17, 31, 0) 38%),
+    linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  pointer-events: none;
+}
+
+.bg-grid-light {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 92% 8%, rgba(131, 56, 236, 0.07) 0%, transparent 38%),
+    radial-gradient(circle at 4% 92%, rgba(255, 203, 5, 0.08) 0%, transparent 34%),
+    linear-gradient(rgba(20,17,31,0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20,17,31,0.026) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  pointer-events: none;
+}
+
+/* Inner layout wrapper */
+.slide-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 44px 20px 44px;
+}
+
+/* ===== Shared Slide Header & Footer ===== */
+.slide-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--dark-border);
+}
+
+.slide-light .slide-header {
+  border-bottom-color: var(--light-border);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--violet-soft);
+  margin-bottom: 5px;
+}
+
+.slide-light .eyebrow {
+  color: var(--violet);
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: inline-block;
+}
+
+.slide-title {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.slide-dark .slide-title { color: #FFFFFF; }
+.slide-light .slide-title { color: var(--light-ink); }
+
+.header-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge-dark {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--dark-muted);
+}
+
+.badge-light {
+  background: var(--light-s2);
+  border: 1px solid rgba(131, 56, 236, 0.16);
+  color: var(--violet);
+}
+
+.slide-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-footer {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--dark-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--dark-muted);
+}
+
+.slide-light .slide-footer {
+  border-top-color: var(--light-border);
+  color: var(--light-muted);
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.slide-light .footer-num {
+  color: var(--violet);
+}
+
+.mono {
+  font-family: 'DejaVu Sans Mono', ui-monospace, monospace;
+}
+
+/* ===== SLIDE 1: HERO COVER ===== */
+.s1-inner {
+  padding: 34px 46px 26px 46px;
+}
+
+.s1-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.pill-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pill-gold {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 6px 13px;
+  border-radius: 999px;
+}
+
+.pill-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #EAE7F7;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 13px;
+  border-radius: 999px;
+}
+
+.s1-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 34px;
+  align-items: center;
+  min-height: 0;
+}
+
+.s1-title {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+
+.s1-title .ver {
+  background: linear-gradient(120deg, #FFCB05 0%, #FFB703 45%, #A86BFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.s1-subtitle {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: #EAE6FA;
+  max-width: 560px;
+  margin-bottom: 10px;
+}
+
+.s1-tagline {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--dark-muted);
+  margin-bottom: 18px;
+}
+
+.s1-proof-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.proof-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: var(--dark-s1);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.proof-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.s1-team-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(28, 24, 46, 0.96) 0%, rgba(37, 32, 60, 0.88) 100%);
+  border: 1px solid rgba(168, 107, 255, 0.30);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
+}
+
+.team-logo-wrap {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 203, 5, 0.65);
+  flex-shrink: 0;
+  background: #0D0B16;
+}
+
+.team-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.team-header-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+}
+
+.team-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.team-uni {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dark-muted);
+}
+
+.team-members {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.member-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.member-role {
+  font-size: 10.5px;
+  color: var(--dark-muted);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.s1-mockup-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mockup-glow {
+  position: absolute;
+  inset: -18px;
+  background: radial-gradient(circle at 45% 45%, rgba(131, 56, 236, 0.42), rgba(255, 203, 5, 0.14) 55%, transparent 74%);
+  filter: blur(22px);
+  z-index: 0;
+}
+
+.browser-bezel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: 16px;
+  background: #0E0B18;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.browser-bar {
+  height: 28px;
+  background: #1B162D;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+
+.win-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.win-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.win-url {
+  font-size: 10px;
+  color: #BDB9D8;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-family: 'DejaVu Sans Mono', monospace;
+}
+
+.s1-screen-box {
+  width: 100%;
+  aspect-ratio: 1808 / 1080;
+  overflow: hidden;
+  position: relative;
+  background: #0E0B18;
+}
+
+.s1-screen-box img {
+  width: 106.25%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  display: block;
+}
+
+.s1-float-status {
+  position: relative;
+  z-index: 2;
+  margin-top: -16px;
+  align-self: flex-start;
+  margin-left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1D1833;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.status-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+
+.s1-links-strip {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.2px;
+  color: var(--dark-muted);
+}
+
+.s1-link-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.s1-link-item strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ===== SLIDE 2: PROBLEM STATEMENT (LIGHT) ===== */
+.s2-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.02fr 1.12fr;
+  gap: 24px;
+  min-height: 0;
+}
+
+.s2-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 0.9fr;
+  gap: 11px;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid var(--light-border);
+  border-radius: 14px;
+  padding: 14px 13px;
+  box-shadow: 0 4px 16px rgba(20, 17, 31, 0.04);
+  border-top: 3px solid var(--violet);
+}
+
+.stat-card.gold { border-top-color: var(--gold); }
+.stat-card.crimson { border-top-color: var(--crimson); }
+
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--light-ink);
+  line-height: 1.05;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--light-muted);
+  line-height: 1.32;
+}
+
+.gap-matrix {
+  flex: 1;
+  background: #FFFFFF;
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 20px rgba(20, 17, 31, 0.04);
+}
+
+.gm-head {
+  background: var(--dark-bg);
+  color: #FFFFFF;
+  display: grid;
+  grid-template-columns: 1.65fr 0.7fr 0.75fr;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.gm-head .col-c { text-align: center; }
+.gm-head .col-t { text-align: center; color: var(--gold); }
+
+.gm-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.65fr 0.7fr 0.75fr;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--light-border);
+  font-size: 12px;
+}
+
+.gm-row:last-child { border-bottom: none; }
+.gm-row:nth-child(even) { background: #FAF9FD; }
+
+.gm-feat strong {
+  display: block;
+  font-size: 12px;
+  color: var(--light-ink);
+}
+
+.gm-feat span {
+  font-size: 10.2px;
+  color: var(--light-muted);
+}
+
+.gm-mark {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mark-no {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.11);
+  color: var(--crimson);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mark-yes {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.13);
+  color: #059669;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s2-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+}
+
+.barrier-card {
+  background: #FFFFFF;
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 5px 18px rgba(20, 17, 31, 0.04);
+  position: relative;
+}
+
+.b-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.b-num {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  color: #B6B2C8;
+}
+
+.barrier-card h3 {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--light-ink);
+  margin-bottom: 8px;
+  line-height: 1.25;
+}
+
+.barrier-card p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--light-muted);
+  flex: 1;
+}
+
+.b-tag {
+  margin-top: 12px;
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--light-s2);
+  color: var(--violet);
+}
+
+/* ===== SLIDE 3: PROPOSED SOLUTION (DARK) ===== */
+.s3-svg-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s3-pillars {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pillar-card {
+  background: var(--dark-s1);
+  border: 1px solid var(--dark-border);
+  border-radius: 13px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pillar-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pillar-card h4 {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 3px;
+}
+
+.pillar-card p {
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--dark-muted);
+}
+
+/* ===== SLIDE 4: ARCHITECTURE & TECH STACK (LIGHT) ===== */
+.s4-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 2.15fr 1fr;
+  gap: 20px;
+  min-height: 0;
+}
+
+.arch-panel {
+  background: #FFFFFF;
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 18px rgba(20, 17, 31, 0.04);
+}
+
+.s4-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.stack-card {
+  flex: 1;
+  background: #FFFFFF;
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 5px 18px rgba(20, 17, 31, 0.04);
+}
+
+.stack-card h3 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--light-ink);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stack-group {
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(20, 17, 31, 0.07);
+}
+
+.stack-group:last-child { border-bottom: none; padding-bottom: 0; }
+
+.sg-label {
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--violet);
+  margin-bottom: 5px;
+}
+
+.tag-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.s-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #F4F2FA;
+  border: 1px solid rgba(20, 17, 31, 0.08);
+  color: var(--light-ink);
+}
+
+.hw-callout {
+  background: linear-gradient(135deg, #FFF9DB 0%, #FFF2B2 100%);
+  border: 1.5px solid #E5B800;
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+
+.hw-callout h4 {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #3B2F00;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hw-callout p {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #544404;
+}
+
+/* ===== SLIDE 5: PROTOTYPE BENTO GALLERY (DARK) ===== */
+.s5-bento {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.58fr 0.98fr 0.56fr;
+  gap: 15px;
+  min-height: 0;
+}
+
+.s5-col1 {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-height: 0;
+}
+
+.s5-col1-bot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  height: 174px;
+  flex-shrink: 0;
+}
+
+.s5-col2 {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-height: 0;
+}
+
+.shot-frame {
+  flex: 1;
+  min-height: 0;
+  background: #0F0C1A;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.shot-chrome {
+  height: 22px;
+  background: #1B162E;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.shot-chrome .win-dots span { width: 6px; height: 6px; }
+
+.shot-chrome-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dark-muted);
+}
+
+.shot-img {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #120F1D;
+  position: relative;
+}
+
+.shot-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.shot-img.pos-left img { object-position: left top; }
+.shot-img.contain img { object-fit: contain; background: #F4F3F9; }
+
+.shot-cap {
+  padding: 7px 11px;
+  background: #1A152B;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.shot-cap strong {
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.shot-cap span {
+  font-size: 9.8px;
+  color: var(--dark-muted);
+  white-space: nowrap;
+}
+
+.cap-pill {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(131, 56, 236, 0.25);
+  color: #D8B4FE;
+  border: 1px solid rgba(168, 107, 255, 0.35);
+}
+
+.cap-pill.gold {
+  background: rgba(255, 203, 5, 0.16);
+  color: var(--gold);
+  border-color: rgba(255, 203, 5, 0.35);
+}
+
+.cap-pill.green {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.feature-check-card {
+  background: linear-gradient(155deg, #1E1932 0%, #262040 100%);
+  border: 1px solid rgba(168, 107, 255, 0.25);
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.feature-check-card h4 {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 1px;
+}
+
+.fc-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #EDEAF8;
+  line-height: 1.25;
+}
+
+.fc-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.2);
+  color: #34D399;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.phone-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.phone-bezel {
+  width: 100%;
+  height: 100%;
+  background: #0A0812;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 28px;
+  padding: 8px 7px 10px 7px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+
+.phone-notch {
+  width: 58px;
+  height: 12px;
+  background: #1C182D;
+  border-radius: 999px;
+  margin: 0 auto 6px auto;
+  flex-shrink: 0;
+}
+
+.phone-screen {
+  flex: 1;
+  min-height: 0;
+  border-radius: 19px;
+  overflow: hidden;
+  background: #14111F;
+}
+
+.phone-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.phone-label {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.phone-label .phone-sub {
+  display: block;
+  font-size: 9.2px;
+  color: var(--dark-muted);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* ===== SLIDE 6: BENCHMARKS & IMPACT (LIGHT) ===== */
+.s6-top {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  height: 292px;
+  margin-bottom: 16px;
+}
+
+.chart-card {
+  background: #FFFFFF;
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 5px 18px rgba(20, 17, 31, 0.04);
+}
+
+.chart-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.chart-card-head h3 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--light-ink);
+}
+
+.chart-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--light-muted);
+  background: #F4F2FA;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.kpi-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.kpi-mini {
+  background: #F7F5FC;
+  border: 1px solid rgba(131, 56, 236, 0.14);
+  border-radius: 11px;
+  padding: 10px 10px;
+  text-align: center;
+}
+
+.kpi-mini .k-val {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--violet);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.kpi-mini .k-lbl {
+  font-size: 9.8px;
+  font-weight: 600;
+  color: var(--light-muted);
+  margin-top: 3px;
+  line-height: 1.25;
+}
+
+.s6-bottom {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+.impact-card {
+  background: #FFFFFF;
+  border: 1px solid var(--light-border);
+  border-radius: 15px;
+  padding: 16px 15px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 5px 16px rgba(20, 17, 31, 0.04);
+  border-left: 4px solid var(--violet);
+}
+
+.impact-card.em { border-left-color: var(--emerald); }
+.impact-card.gd { border-left-color: var(--gold); }
+.impact-card.cr { border-left-color: var(--crimson); }
+
+.ic-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 9px;
+}
+
+.ic-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.impact-card h4 {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--light-ink);
+  line-height: 1.2;
+}
+
+.impact-card p {
+  font-size: 11.2px;
+  line-height: 1.46;
+  color: var(--light-muted);
+  flex: 1;
+}
+
+.ic-metric {
+  margin-top: 9px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--light-ink);
+  background: #F4F2FA;
+  padding: 4px 8px;
+  border-radius: 6px;
+  align-self: flex-start;
+}
+
+/* ===== SLIDE 7: ROADMAP & CONCLUSION (DARK) ===== */
+.s7-timeline-card {
+  background: var(--dark-s1);
+  border: 1px solid var(--dark-border);
+  border-radius: 16px;
+  padding: 14px 18px 12px 18px;
+  margin-bottom: 16px;
+}
+
+.s7-mid {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 16px;
+}
+
+.s7-card {
+  background: var(--dark-s1);
+  border: 1px solid var(--dark-border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.s7-card.highlight {
+  background: linear-gradient(135deg, rgba(131, 56, 236, 0.20) 0%, rgba(28, 24, 46, 0.96) 62%, rgba(255, 203, 5, 0.08) 100%);
+  border-color: rgba(168, 107, 255, 0.35);
+}
+
+.s7-card-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 7px;
+}
+
+.s7-card h3 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 10px;
+}
+
+.evo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 14px;
+}
+
+.evo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.4px;
+  color: #E7E3F6;
+  line-height: 1.35;
+}
+
+.evo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.s7-quote {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: #FFFFFF;
+  letter-spacing: -0.015em;
+  margin: auto 0;
+}
+
+.s7-quote em {
+  color: var(--gold);
+  font-style: normal;
+}
+
+.s7-closing {
+  background: linear-gradient(90deg, #1E1834 0%, #261E46 60%, #1F1936 100%);
+  border: 1px solid rgba(255, 203, 5, 0.32);
+  border-radius: 16px;
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.closing-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.closing-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.closing-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+.closing-brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.closing-brand span {
+  font-size: 10.8px;
+  color: var(--dark-muted);
+}
+
+.closing-links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #D9D5EC;
+}
+
+.closing-links strong { color: var(--violet-soft); font-weight: 700; }
+
+.cta-pill {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 11px 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(255, 203, 5, 0.25);
+}
+</style>
+</head>
+<body>
+
+<!-- ====================================================================== -->
+<!-- SLIDE 1: PROJECT TITLE & TEAM INFORMATION (DARK OBSIDIAN HERO)         -->
+<!-- ====================================================================== -->
+<section class="slide slide-dark">
+  <div class="bg-grid-dark"></div>
+  <div class="slide-inner s1-inner">
+    <!-- Top bar -->
+    <div class="s1-topbar">
+      <div class="brand-lockup">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9D4EDD"/>
+              <stop offset="50%" stop-color="#8338EC"/>
+              <stop offset="100%" stop-color="#5A189A"/>
+            </linearGradient>
+            <linearGradient id="dGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF275"/>
+              <stop offset="100%" stop-color="#FF9E00"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="10" fill="url(#tGrad)"/>
+          <circle cx="12" cy="10" r="2.5" fill="rgba(255,255,255,0.28)"/>
+          <circle cx="12" cy="18" r="3" fill="url(#dGrad)"/>
+          <circle cx="12" cy="26" r="3" fill="url(#dGrad)"/>
+          <circle cx="24" cy="10" r="3" fill="url(#dGrad)"/>
+          <circle cx="24" cy="18" r="3" fill="url(#dGrad)"/>
+          <circle cx="24" cy="26" r="2.5" fill="rgba(255,255,255,0.28)"/>
+        </svg>
+        <span class="brand-name">Transify</span>
+      </div>
+      <div class="pill-row">
+        <span class="pill-gold">SEU CS SPARK 2026 · Project Showcase</span>
+        <span class="pill-ghost">Software Track · AI / ML &amp; Web</span>
+      </div>
+    </div>
+
+    <!-- Main 2-column hero -->
+    <div class="s1-main">
+      <div>
+        <h1 class="s1-title">Transify <span class="ver">2.0</span></h1>
+        <h2 class="s1-subtitle">Edge-Native Multimodal Assistive Communication &amp; Clinical Triage Platform</h2>
+        <p class="s1-tagline">“Breaking Communication Barriers through Artificial Intelligence.”</p>
+
+        <div class="s1-proof-row">
+          <div class="proof-chip"><span class="proof-dot" style="background: var(--violet-soft);"></span>98.7% Sign AI (ASL &amp; BdSL)</div>
+          <div class="proof-chip"><span class="proof-dot" style="background: var(--gold);"></span>99.4% Braille OCR</div>
+          <div class="proof-chip"><span class="proof-dot" style="background: var(--emerald);"></span>WCAG 2.1 AAA · EN + <span class="bn">বাংলা</span></div>
+        </div>
+
+        <div class="s1-team-card">
+          <div class="team-logo-wrap">
+            <img src="file:///home/safin313/Downloads/transify-main/src/frontend/static/photos/alpha-nexus-logo.jpg" alt="Team Alpha Nexus Logo">
+          </div>
+          <div style="flex: 1;">
+            <div class="team-header-line">
+              <span class="team-name">Team Alpha Nexus</span>
+              <span class="team-uni">· Southeast University (SEU)</span>
+            </div>
+            <div class="team-members">
+              <div>
+                <div class="member-name">Saharia Hassan Safin</div>
+                <div class="member-role">@Safin313-REBORN · Full-Stack &amp; Deploy</div>
+              </div>
+              <div>
+                <div class="member-name">Md. Abrar Afick Saad</div>
+                <div class="member-role">@Abrarafick · AI/ML Pipelines &amp; Core Architecture</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Browser Mockup -->
+      <div class="s1-mockup-wrap">
+        <div class="mockup-glow"></div>
+        <div class="browser-bezel">
+          <div class="browser-bar">
+            <div class="win-dots">
+              <span style="background:#FF5F56;"></span>
+              <span style="background:#FFBD2E;"></span>
+              <span style="background:#27C93F;"></span>
+            </div>
+            <div class="win-url">transify20-production.up.railway.app</div>
+            <div style="width: 32px;"></div>
+          </div>
+          <div class="s1-screen-box">
+            <img src="file:///home/safin313/Downloads/transify-main/Panel/Screenshots/v2/home_desktop_1080p.png" alt="Transify 2.0 Hero Screen">
+          </div>
+        </div>
+        <div class="s1-float-status">
+          <span class="status-pulse"></span>
+          <span>Live Production · 102 Routes · Zero Cloud Lock-In</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom link strip -->
+    <div class="s1-links-strip">
+      <div class="s1-link-item"><strong>Live:</strong> transify20-production.up.railway.app</div>
+      <div class="s1-link-item"><strong>GitHub:</strong> Safin313-REBORN/Transify_2.0 &nbsp;·&nbsp; Abrarafick/Transify-App</div>
+      <div class="s1-link-item"><span class="footer-num">01 / 07</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- SLIDE 2: PROBLEM STATEMENT & BACKGROUND (ALABASTER LIGHT)              -->
+<!-- ====================================================================== -->
+<section class="slide slide-light">
+  <div class="bg-grid-light"></div>
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>02 / Problem Statement &amp; Background</div>
+        <h2 class="slide-title">Communication &amp; Healthcare Remain Fragmented for 3M+ Citizens</h2>
+      </div>
+      <span class="header-badge badge-light">Accessibility &amp; Safety Gap</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="s2-grid">
+        <!-- Left column: Stats + Gap Matrix -->
+        <div class="s2-left">
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-val">3M+</div>
+              <div class="stat-label">People in Bangladesh with hearing, speech, or visual impairments</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-val">&lt;1:10k</div>
+              <div class="stat-label">Sign language interpreter to Deaf citizen ratio</div>
+            </div>
+            <div class="stat-card crimson">
+              <div class="stat-val">$500+</div>
+              <div class="stat-label">Typical cost of data gloves or Braille scanners</div>
+            </div>
+          </div>
+
+          <div class="gap-matrix">
+            <div class="gm-head">
+              <div>Capability Comparison</div>
+              <div class="col-c">Existing</div>
+              <div class="col-t">Transify 2.0</div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-feat"><strong>Unified Multi-Modal Hub</strong><span>Sign + Braille + Voice + Care in one app</span></div>
+              <div class="gm-mark"><span class="mark-no">✕</span></div>
+              <div class="gm-mark"><span class="mark-yes">✓</span></div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-feat"><strong>Bangladesh Sign Language &amp; <span class="bn">বাংলা</span></strong><span>Local BdSL toggle + bilingual UI &amp; speech</span></div>
+              <div class="gm-mark"><span class="mark-no">✕</span></div>
+              <div class="gm-mark"><span class="mark-yes">✓</span></div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-feat"><strong>Zero Specialized Hardware</strong><span>Runs on standard webcam / phone browser</span></div>
+              <div class="gm-mark"><span class="mark-no">✕</span></div>
+              <div class="gm-mark"><span class="mark-yes">✓</span></div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-feat"><strong>Medically Grounded Triage</strong><span>11 deterministic WHO / DGHS / Merck rules</span></div>
+              <div class="gm-mark"><span class="mark-no">✕</span></div>
+              <div class="gm-mark"><span class="mark-yes">✓</span></div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-feat"><strong>Privacy &amp; Offline-First</strong><span>On-device SQLite · Zero Auto-Audio · WCAG AAA</span></div>
+              <div class="gm-mark"><span class="mark-no">✕</span></div>
+              <div class="gm-mark"><span class="mark-yes">✓</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: 4 Barrier Cards -->
+        <div class="s2-right">
+          <div class="barrier-card">
+            <span class="b-num">01</span>
+            <div class="b-icon" style="background: rgba(131,56,236,0.11); color: #8338EC;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 14v7M3 17.5h7"/></svg>
+            </div>
+            <h3>Fragmented Single-Purpose Apps</h3>
+            <p>Deaf, blind, and non-verbal users must switch across disconnected, often paid tools for Sign Language, Braille, and Speech—breaking natural real-time conversation flow.</p>
+            <span class="b-tag">High Friction</span>
+          </div>
+
+          <div class="barrier-card">
+            <span class="b-num">02</span>
+            <div class="b-icon" style="background: rgba(255,203,5,0.22); color: #9A7400;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3>Regional &amp; Language Exclusion</h3>
+            <p>Mainstream AI tools focus solely on Western languages and ASL, ignoring Bangladesh Sign Language (BdSL) and bilingual English–Bengali (<span class="bn">বাংলা</span>) accessibility needs.</p>
+            <span class="b-tag" style="background:#FFF6CC; color:#8A6800;">Local Impact Gap</span>
+          </div>
+
+          <div class="barrier-card">
+            <span class="b-num">03</span>
+            <div class="b-icon" style="background: rgba(239,68,68,0.11); color: #DC2626;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <h3>Prohibitive Hardware Costs</h3>
+            <p>Proprietary sensor gloves and dedicated optical Braille scanners cost $500+, putting assistive technology out of reach for students, rural clinics, and low-income families.</p>
+            <span class="b-tag" style="background:#FEECEC; color:#C81E1E;">Cost Barrier</span>
+          </div>
+
+          <div class="barrier-card">
+            <span class="b-num">04</span>
+            <div class="b-icon" style="background: rgba(16,185,129,0.12); color: #059669;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <h3>Unsafe Emergency Access</h3>
+            <p>Disabled patients cannot safely describe acute symptoms during emergencies, while generic cloud chatbots hallucinate without deterministic clinical triage guardrails or privacy isolation.</p>
+            <span class="b-tag" style="background:#E6F8F2; color:#047857;">Clinical Risk</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="footer-left"><span>Transify 2.0</span><span>·</span><span>SEU CS SPARK 2026</span></div>
+      <span>Problem Statement &amp; Existing Tool Gap Matrix</span>
+      <span class="footer-num">02 / 07</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- SLIDE 3: PROPOSED SOLUTION & VALUE PROPOSITION (DARK OBSIDIAN)         -->
+<!-- ====================================================================== -->
+<section class="slide slide-dark">
+  <div class="bg-grid-dark"></div>
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>03 / Proposed Solution &amp; Value Proposition</div>
+        <h2 class="slide-title">Six Assistive &amp; Clinical AI Engines Unified in One Edge-Native Hub</h2>
+      </div>
+      <span class="header-badge badge-dark">End-to-End Platform</span>
+    </div>
+
+    <div class="slide-body">
+      <!-- Centerpiece Hub-and-Spoke Vector SVG -->
+      <div class="s3-svg-wrap">
+        <svg viewBox="0 0 1180 412" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:412px;">
+          <defs>
+            <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#8338EC" stop-opacity="0.52"/>
+              <stop offset="55%" stop-color="#8338EC" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#14111F" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hubRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFCB05"/>
+              <stop offset="50%" stop-color="#A86BFF"/>
+              <stop offset="100%" stop-color="#8338EC"/>
+            </linearGradient>
+            <linearGradient id="lnLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#A86BFF"/>
+              <stop offset="100%" stop-color="#FFCB05"/>
+            </linearGradient>
+            <linearGradient id="lnRight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFCB05"/>
+              <stop offset="100%" stop-color="#10B981"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Ambient center glow -->
+          <circle cx="590" cy="206" r="190" fill="url(#hubGlow)"/>
+          <circle cx="590" cy="206" r="132" fill="none" stroke="rgba(255,255,255,0.07)" stroke-dasharray="5 6"/>
+          <circle cx="590" cy="206" r="102" fill="none" stroke="rgba(168,107,255,0.22)" stroke-width="1.2"/>
+
+          <!-- Connector curves: Left -->
+          <path d="M 358 72 C 425 72, 430 165, 488 184" fill="none" stroke="#A86BFF" stroke-width="2.2" stroke-opacity="0.85"/>
+          <path d="M 358 206 L 486 206" fill="none" stroke="#FFCB05" stroke-width="2.2" stroke-opacity="0.9"/>
+          <path d="M 358 340 C 425 340, 430 247, 488 228" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-opacity="0.85"/>
+
+          <!-- Connector curves: Right -->
+          <path d="M 822 72 C 755 72, 750 165, 692 184" fill="none" stroke="#10B981" stroke-width="2.2" stroke-opacity="0.85"/>
+          <path d="M 822 206 L 694 206" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-opacity="0.9"/>
+          <path d="M 822 340 C 755 340, 750 247, 692 228" fill="none" stroke="#A86BFF" stroke-width="2.2" stroke-opacity="0.85"/>
+
+          <!-- Pulse dots on connectors -->
+          <circle cx="358" cy="72" r="5" fill="#A86BFF"/>
+          <circle cx="358" cy="206" r="5" fill="#FFCB05"/>
+          <circle cx="358" cy="340" r="5" fill="#38BDF8"/>
+          <circle cx="822" cy="72" r="5" fill="#10B981"/>
+          <circle cx="822" cy="206" r="5" fill="#F59E0B"/>
+          <circle cx="822" cy="340" r="5" fill="#A86BFF"/>
+
+          <!-- Center Hub Core -->
+          <circle cx="590" cy="206" r="88" fill="#1B1630" stroke="url(#hubRing)" stroke-width="3.2"/>
+          <!-- Mini Transify 6-dot mark -->
+          <rect x="572" y="140" width="36" height="36" rx="10" fill="#8338EC"/>
+          <circle cx="584" cy="150" r="2.3" fill="rgba(255,255,255,0.3)"/>
+          <circle cx="584" cy="158" r="2.8" fill="#FFCB05"/>
+          <circle cx="584" cy="166" r="2.8" fill="#FFCB05"/>
+          <circle cx="596" cy="150" r="2.8" fill="#FFCB05"/>
+          <circle cx="596" cy="158" r="2.8" fill="#FFCB05"/>
+          <circle cx="596" cy="166" r="2.3" fill="rgba(255,255,255,0.3)"/>
+
+          <text x="590" y="198" text-anchor="middle" fill="#FFFFFF" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="18" font-weight="800" letter-spacing="-0.4">TRANSIFY 2.0</text>
+          <text x="590" y="216" text-anchor="middle" fill="#FFCB05" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" letter-spacing="0.8">EDGE-NATIVE CORE</text>
+          <text x="590" y="234" text-anchor="middle" fill="#ABA7C6" font-family="Inter, sans-serif" font-size="9.6">Zero Auto-Audio · SQLite</text>
+          <text x="590" y="248" text-anchor="middle" fill="#ABA7C6" font-family="Inter, sans-serif" font-size="9.6">FastAPI · WCAG 2.1 AAA</text>
+
+          <!-- LEFT 1: Live Sign Translator -->
+          <rect x="14" y="16" width="344" height="112" rx="16" fill="#1C182E" stroke="rgba(168,107,255,0.48)" stroke-width="1.5"/>
+          <rect x="14" y="16" width="6" height="112" rx="3" fill="#8338EC"/>
+          <rect x="34" y="32" width="44" height="19" rx="9.5" fill="rgba(131,56,236,0.28)"/>
+          <text x="56" y="45" text-anchor="middle" fill="#D8B4FE" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">98.7%</text>
+          <text x="88" y="46" fill="#FFFFFF" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="14.5" font-weight="800">Live Sign Translator</text>
+          <text x="34" y="69" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">ASL + BdSL bilingual toggle &amp; A–Z fingerspelling</text>
+          <text x="34" y="88" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">24+ signs · ROI target box · 3-frame consensus</text>
+          <text x="34" y="110" fill="#A86BFF" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">98% Decision Gateway → &lt;15 ms local / MCP fallback</text>
+
+          <!-- LEFT 2: Optical Braille (OBR) -->
+          <rect x="14" y="150" width="344" height="112" rx="16" fill="#1C182E" stroke="rgba(255,203,5,0.45)" stroke-width="1.5"/>
+          <rect x="14" y="150" width="6" height="112" rx="3" fill="#FFCB05"/>
+          <rect x="34" y="166" width="44" height="19" rx="9.5" fill="rgba(255,203,5,0.20)"/>
+          <text x="56" y="179" text-anchor="middle" fill="#FFCB05" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">99.4%</text>
+          <text x="88" y="180" fill="#FFFFFF" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="14.5" font-weight="800">Optical Braille (OBR)</text>
+          <text x="34" y="203" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">UEB Grade 1 ExtraTrees classifier + CLAHE IQA</text>
+          <text x="34" y="222" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">Interactive 6-dot tactile matrix &amp; ICEB 2024 rules</text>
+          <text x="34" y="244" fill="#FFCB05" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">Bidirectional EN/BN Text ↔ Braille (.brf / .txt)</text>
+
+          <!-- LEFT 3: Bilingual Voice Hub -->
+          <rect x="14" y="284" width="344" height="112" rx="16" fill="#1C182E" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
+          <rect x="14" y="284" width="6" height="112" rx="3" fill="#38BDF8"/>
+          <rect x="34" y="300" width="52" height="19" rx="9.5" fill="rgba(56,189,248,0.20)"/>
+          <text x="60" y="313" text-anchor="middle" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">EN + BN</text>
+          <text x="96" y="314" fill="#FFFFFF" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="14.5" font-weight="800">Bilingual Voice Hub</text>
+          <text x="34" y="337" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">Live Speech-to-Text captions (EN &amp; bn-BD)</text>
+          <text x="34" y="356" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">User-triggered Web Speech &amp; gTTS audio fallback</text>
+          <text x="34" y="378" fill="#38BDF8" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">Strict Zero Auto-Audio Privacy Invariant</text>
+
+          <!-- RIGHT 1: Transify Care Triage -->
+          <rect x="822" y="16" width="344" height="112" rx="16" fill="#1C182E" stroke="rgba(16,185,129,0.45)" stroke-width="1.5"/>
+          <rect x="1160" y="16" width="6" height="112" rx="3" fill="#10B981"/>
+          <rect x="842" y="32" width="60" height="19" rx="9.5" fill="rgba(16,185,129,0.20)"/>
+          <text x="872" y="45" text-anchor="middle" fill="#6EE7B7" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">11 RULES</text>
+          <text x="912" y="46" fill="#FFFFFF" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="14.5" font-weight="800">Transify Care Triage</text>
+          <text x="842" y="69" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">Deterministic WHO, DGHS &amp; Merck Manuals protocols</text>
+          <text x="842" y="88" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">RED (999) / YELLOW (16263) instant escalations</text>
+          <text x="842" y="110" fill="#10B981" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">Physician-in-the-Loop Clinician Review Portal</text>
+
+          <!-- RIGHT 2: ChronicCare & OpenFDA -->
+          <rect x="822" y="150" width="344" height="112" rx="16" fill="#1C182E" stroke="rgba(245,158,11,0.45)" stroke-width="1.5"/>
+          <rect x="1160" y="150" width="6" height="112" rx="3" fill="#F59E0B"/>
+          <rect x="842" y="166" width="58" height="19" rx="9.5" fill="rgba(245,158,11,0.20)"/>
+          <text x="871" y="179" text-anchor="middle" fill="#FCD34D" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">FAIL-SAFE</text>
+          <text x="910" y="180" fill="#FFFFFF" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="14.5" font-weight="800">ChronicCare &amp; OpenFDA</text>
+          <text x="842" y="203" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">Insulin bolus safety calculator + Rule of 15 alert</text>
+          <text x="842" y="222" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">Physiological bounds &amp; polypharmacy interaction checks</text>
+          <text x="842" y="244" fill="#F59E0B" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">Glucose &lt;70 mg/dL → Automatic 0.0 U Lockout</text>
+
+          <!-- RIGHT 3: Offline AI Agent & MCP -->
+          <rect x="822" y="284" width="344" height="112" rx="16" fill="#1C182E" stroke="rgba(168,107,255,0.45)" stroke-width="1.5"/>
+          <rect x="1160" y="284" width="6" height="112" rx="3" fill="#A86BFF"/>
+          <rect x="842" y="300" width="58" height="19" rx="9.5" fill="rgba(168,107,255,0.24)"/>
+          <text x="871" y="313" text-anchor="middle" fill="#E9D5FF" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">RPC 2.0</text>
+          <text x="910" y="314" fill="#FFFFFF" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="14.5" font-weight="800">Offline AI Agent &amp; MCP</text>
+          <text x="842" y="337" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">Domain-trained assistive semantic intent chatbot</text>
+          <text x="842" y="356" fill="#C6C1DE" font-family="Inter, sans-serif" font-size="11.2">Model Context Protocol disambiguation server</text>
+          <text x="842" y="378" fill="#A86BFF" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">Zero Cloud Lock-In · Low-Bandwidth Ready</text>
+        </svg>
+      </div>
+
+      <!-- Bottom 3 Value Pillars -->
+      <div class="s3-pillars">
+        <div class="pillar-card">
+          <div class="pillar-ico" style="background: rgba(255,203,5,0.16); color: var(--gold);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <h4>Zero Hardware Lock-In</h4>
+            <p>Works directly on any standard laptop or Android phone browser with a built-in camera and mic—no $500+ sensors required.</p>
+          </div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-ico" style="background: rgba(16,185,129,0.16); color: var(--emerald);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <h4>Privacy-First &amp; Zero Auto-Audio</h4>
+            <p>On-device SQLite storage keeps personal data private; speech output only triggers on explicit user gesture.</p>
+          </div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-ico" style="background: rgba(131,56,236,0.22); color: #D8B4FE;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="4" r="2"/><path d="M5 9h14M12 9v6m-4 6 4-6 4 6"/></svg>
+          </div>
+          <div>
+            <h4>Bilingual WCAG 2.1 AAA</h4>
+            <p>Seamless English &amp; <span class="bn">বাংলা</span> UI, high-contrast black/yellow themes, 44px tap targets, and <span class="mono">aria-live</span> announcements.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="footer-left"><span>Transify 2.0</span><span>·</span><span>SEU CS SPARK 2026</span></div>
+      <span>Unified Multimodal Solution &amp; Core Value Proposition</span>
+      <span class="footer-num">03 / 07</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- SLIDE 4: SYSTEM ARCHITECTURE & TECH STACK (ALABASTER LIGHT)            -->
+<!-- ====================================================================== -->
+<section class="slide slide-light">
+  <div class="bg-grid-light"></div>
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>04 / System Architecture &amp; Tech Stack</div>
+        <h2 class="slide-title">4-Tier Edge-Native Pipeline with 98% Confidence Gateway &amp; Safe Triage</h2>
+      </div>
+      <span class="header-badge badge-light">Software Track Architecture</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="s4-grid">
+        <!-- Left: Custom 4-Tier SVG Diagram -->
+        <div class="arch-panel">
+          <svg viewBox="0 0 790 486" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:486px;">
+            <defs>
+              <marker id="arrV" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 1 L8 5 L0 9 z" fill="#8338EC"/>
+              </marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 1 L8 5 L0 9 z" fill="#059669"/>
+              </marker>
+              <marker id="arrA" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 1 L8 5 L0 9 z" fill="#C89700"/>
+              </marker>
+            </defs>
+
+            <!-- TIER 1: CLIENT -->
+            <rect x="10" y="10" width="770" height="78" rx="13" fill="#F5F2FC" stroke="#CBB7F5" stroke-width="1.4"/>
+            <text x="26" y="29" fill="#6D28D9" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.1">TIER 1 · ACCESSIBLE CLIENT, PWA &amp; ANDROID WRAPPER</text>
+            <rect x="26" y="38" width="174" height="36" rx="8" fill="#FFFFFF" stroke="rgba(20,17,31,0.12)"/>
+            <text x="113" y="60" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="11" font-weight="700">HTML5 / CSS3 / Vanilla JS</text>
+            <rect x="212" y="38" width="170" height="36" rx="8" fill="#FFFFFF" stroke="rgba(20,17,31,0.12)"/>
+            <text x="297" y="60" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="11" font-weight="700">WebRTC Camera Stream</text>
+            <rect x="394" y="38" width="178" height="36" rx="8" fill="#FFFFFF" stroke="rgba(20,17,31,0.12)"/>
+            <text x="483" y="60" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="11" font-weight="700">Web Speech API (EN / BN)</text>
+            <rect x="584" y="38" width="180" height="36" rx="8" fill="#FFFFFF" stroke="rgba(20,17,31,0.12)"/>
+            <text x="674" y="60" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="11" font-weight="700">WCAG 2.1 AAA + i18n</text>
+
+            <!-- Arrows T1 -> T2 -->
+            <line x1="205" y1="88" x2="205" y2="112" stroke="#8338EC" stroke-width="2" marker-end="url(#arrV)"/>
+            <line x1="395" y1="88" x2="395" y2="112" stroke="#8338EC" stroke-width="2" marker-end="url(#arrV)"/>
+            <line x1="585" y1="88" x2="585" y2="112" stroke="#8338EC" stroke-width="2" marker-end="url(#arrV)"/>
+            <text x="405" y="104" fill="#6B6882" font-family="Inter, sans-serif" font-size="9" font-weight="700">HTTPS · Multipart Image · JSON</text>
+
+            <!-- TIER 2: API GATEWAY -->
+            <rect x="10" y="114" width="770" height="76" rx="13" fill="#14111F"/>
+            <text x="26" y="133" fill="#FFCB05" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.1">TIER 2 · FASTAPI ASGI GATEWAY &amp; SECURITY LAYER (102 ROUTES)</text>
+            <rect x="26" y="142" width="174" height="34" rx="8" fill="#231D3A" stroke="rgba(255,255,255,0.14)"/>
+            <text x="113" y="163" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.8" font-weight="700">Python 3.11+ &amp; Uvicorn</text>
+            <rect x="212" y="142" width="170" height="34" rx="8" fill="#231D3A" stroke="rgba(255,255,255,0.14)"/>
+            <text x="297" y="163" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.8" font-weight="700">Argon2id Auth &amp; RBAC</text>
+            <rect x="394" y="142" width="178" height="34" rx="8" fill="#231D3A" stroke="rgba(255,255,255,0.14)"/>
+            <text x="483" y="163" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.8" font-weight="700">CSP / HSTS / CORS Guards</text>
+            <rect x="584" y="142" width="180" height="34" rx="8" fill="#231D3A" stroke="rgba(255,255,255,0.14)"/>
+            <text x="674" y="163" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.8" font-weight="700">Async REST &amp; MCP RPC</text>
+
+            <!-- Arrows T2 -> T3 -->
+            <line x1="138" y1="190" x2="138" y2="213" stroke="#8338EC" stroke-width="2" marker-end="url(#arrV)"/>
+            <line x1="395" y1="190" x2="395" y2="213" stroke="#C89700" stroke-width="2" marker-end="url(#arrA)"/>
+            <line x1="652" y1="190" x2="652" y2="213" stroke="#059669" stroke-width="2" marker-end="url(#arrG)"/>
+
+            <!-- TIER 3: 3 PARALLEL AI & CLINICAL ENGINES -->
+            <text x="20" y="226" fill="#5A5670" font-family="Inter, sans-serif" font-size="9" font-weight="800" letter-spacing="1.0">TIER 3 · AI RECOGNITION &amp; DETERMINISTIC CLINICAL SAFETY ENGINES</text>
+
+            <!-- Engine A: Sign -->
+            <rect x="10" y="232" width="248" height="148" rx="12" fill="#FAF8FF" stroke="#8338EC" stroke-width="1.5"/>
+            <rect x="10" y="232" width="248" height="24" rx="11" fill="#8338EC"/>
+            <rect x="10" y="244" width="248" height="12" fill="#8338EC"/>
+            <text x="134" y="249" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="800">SIGN ENGINE (ASL &amp; BdSL)</text>
+
+            <rect x="24" y="264" width="220" height="25" rx="6" fill="#FFFFFF" stroke="#D5C8F5"/>
+            <text x="134" y="280" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="9.8" font-weight="600">MediaPipe 21-pt + ROI Target Box</text>
+            <line x1="134" y1="289" x2="134" y2="299" stroke="#8338EC" stroke-width="1.5" marker-end="url(#arrV)"/>
+            <rect x="24" y="301" width="220" height="25" rx="6" fill="#FFFFFF" stroke="#D5C8F5"/>
+            <text x="134" y="317" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="9.8" font-weight="600">3-Frame Consensus · 98.7% Model</text>
+            <line x1="134" y1="326" x2="134" y2="336" stroke="#8338EC" stroke-width="1.5" marker-end="url(#arrV)"/>
+            <!-- Decision Gateway Split -->
+            <rect x="24" y="338" width="106" height="32" rx="7" fill="#10B981"/>
+            <text x="77" y="352" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9" font-weight="800">≥98% Local</text>
+            <text x="77" y="363" text-anchor="middle" fill="#E6FFF5" font-family="Inter, sans-serif" font-size="8.4">&lt;15 ms fast path</text>
+            <rect x="138" y="338" width="106" height="32" rx="7" fill="#4F46E5"/>
+            <text x="191" y="352" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9" font-weight="800">&lt;98% MCP</text>
+            <text x="191" y="363" text-anchor="middle" fill="#E0E7FF" font-family="Inter, sans-serif" font-size="8.4">AI disambiguation</text>
+
+            <!-- Engine B: Braille -->
+            <rect x="271" y="232" width="248" height="148" rx="12" fill="#FFFDF3" stroke="#E0AE00" stroke-width="1.5"/>
+            <rect x="271" y="232" width="248" height="24" rx="11" fill="#E0AE00"/>
+            <rect x="271" y="244" width="248" height="12" fill="#E0AE00"/>
+            <text x="395" y="249" text-anchor="middle" fill="#1A1400" font-family="Inter, sans-serif" font-size="10" font-weight="800">BRAILLE OBR ENGINE (UEB Gr.1)</text>
+
+            <rect x="285" y="264" width="220" height="25" rx="6" fill="#FFFFFF" stroke="#F0DC8A"/>
+            <text x="395" y="280" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="9.8" font-weight="600">OpenCV CLAHE + Pre-flight IQA</text>
+            <line x1="395" y1="289" x2="395" y2="299" stroke="#C89700" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="285" y="301" width="220" height="25" rx="6" fill="#FFFFFF" stroke="#F0DC8A"/>
+            <text x="395" y="317" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="9.8" font-weight="600">6-Dot Grid → ExtraTrees (99.4%)</text>
+            <line x1="395" y1="326" x2="395" y2="336" stroke="#C89700" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="285" y="338" width="220" height="32" rx="7" fill="#14111F"/>
+            <text x="395" y="352" text-anchor="middle" fill="#FFCB05" font-family="Inter, sans-serif" font-size="9.2" font-weight="800">ICEB 2024 Decoder + TTS</text>
+            <text x="395" y="363" text-anchor="middle" fill="#C9C5DE" font-family="Inter, sans-serif" font-size="8.4">Bidirectional EN/BN · .brf / .txt</text>
+
+            <!-- Engine C: Care -->
+            <rect x="532" y="232" width="248" height="148" rx="12" fill="#F2FCF8" stroke="#10B981" stroke-width="1.5"/>
+            <rect x="532" y="232" width="248" height="24" rx="11" fill="#10B981"/>
+            <rect x="532" y="244" width="248" height="12" fill="#10B981"/>
+            <text x="656" y="249" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="800">TRANSIFY CARE (CDSS)</text>
+
+            <rect x="546" y="264" width="220" height="25" rx="6" fill="#FFFFFF" stroke="#A7E8CE"/>
+            <text x="656" y="280" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="9.8" font-weight="600">11 WHO / DGHS Deterministic Rules</text>
+            <line x1="656" y1="289" x2="656" y2="299" stroke="#059669" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="546" y="301" width="106" height="27" rx="6" fill="#FEE2E2" stroke="#EF4444"/>
+            <text x="599" y="318" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="9.2" font-weight="800">RED → 999</text>
+            <rect x="660" y="301" width="106" height="27" rx="6" fill="#FEF3C7" stroke="#F59E0B"/>
+            <text x="713" y="318" text-anchor="middle" fill="#92400E" font-family="Inter, sans-serif" font-size="9.2" font-weight="800">YEL → 16263</text>
+            <line x1="599" y1="328" x2="599" y2="337" stroke="#059669" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="713" y1="328" x2="713" y2="337" stroke="#059669" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="546" y="338" width="220" height="32" rx="7" fill="#065F46"/>
+            <text x="656" y="352" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.2" font-weight="800">Clinician Portal &amp; ChronicCare</text>
+            <text x="656" y="363" text-anchor="middle" fill="#D1FAE5" font-family="Inter, sans-serif" font-size="8.4">&lt;70 mg/dL Lockout · OpenFDA Alerts</text>
+
+            <!-- Arrows T3 -> T4 -->
+            <line x1="138" y1="380" x2="138" y2="404" stroke="#8338EC" stroke-width="2" marker-end="url(#arrV)"/>
+            <line x1="395" y1="380" x2="395" y2="404" stroke="#C89700" stroke-width="2" marker-end="url(#arrA)"/>
+            <line x1="652" y1="380" x2="652" y2="404" stroke="#059669" stroke-width="2" marker-end="url(#arrG)"/>
+
+            <!-- TIER 4: PERSISTENCE & DEPLOYMENT -->
+            <rect x="10" y="406" width="770" height="72" rx="13" fill="#EFEBF8" stroke="rgba(20,17,31,0.14)" stroke-width="1.3"/>
+            <text x="26" y="425" fill="#4C1D95" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.1">TIER 4 · LOCAL PERSISTENCE, MODEL REGISTRY &amp; CLOUD DELIVERY</text>
+            <rect x="26" y="434" width="242" height="34" rx="8" fill="#FFFFFF" stroke="rgba(20,17,31,0.11)"/>
+            <text x="147" y="455" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="10.8" font-weight="700">SQLite · 11 Tables · 0 FK Errors</text>
+            <rect x="280" y="434" width="234" height="34" rx="8" fill="#FFFFFF" stroke="rgba(20,17,31,0.11)"/>
+            <text x="397" y="455" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="10.8" font-weight="700">Joblib / TFLite Model Registry</text>
+            <rect x="526" y="434" width="238" height="34" rx="8" fill="#FFFFFF" stroke="rgba(20,17,31,0.11)"/>
+            <text x="645" y="455" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="10.8" font-weight="700">Docker + Railway Persistent Vol</text>
+          </svg>
+        </div>
+
+        <!-- Right: Tech Stack Spec + Hardware Callout -->
+        <div class="s4-right">
+          <div class="stack-card">
+            <div>
+              <h3>
+                <span style="width:9px;height:9px;border-radius:3px;background:var(--violet);display:inline-block;"></span>
+                Technology Stack
+              </h3>
+
+              <div class="stack-group">
+                <div class="sg-label">Backend &amp; Security</div>
+                <div class="tag-wrap">
+                  <span class="s-tag">Python 3.11+</span>
+                  <span class="s-tag">FastAPI</span>
+                  <span class="s-tag">Uvicorn</span>
+                  <span class="s-tag">Pydantic</span>
+                  <span class="s-tag">Argon2id</span>
+                  <span class="s-tag">SQLite</span>
+                </div>
+              </div>
+
+              <div class="stack-group">
+                <div class="sg-label">Computer Vision &amp; ML</div>
+                <div class="tag-wrap">
+                  <span class="s-tag">MediaPipe</span>
+                  <span class="s-tag">OpenCV</span>
+                  <span class="s-tag">Scikit-learn</span>
+                  <span class="s-tag">MLP / ExtraTrees</span>
+                  <span class="s-tag">NumPy</span>
+                  <span class="s-tag">Pandas</span>
+                </div>
+              </div>
+
+              <div class="stack-group">
+                <div class="sg-label">Voice, UI &amp; Mobile</div>
+                <div class="tag-wrap">
+                  <span class="s-tag">HTML5 / CSS3 / JS</span>
+                  <span class="s-tag">Web Speech API</span>
+                  <span class="s-tag">gTTS Fallback</span>
+                  <span class="s-tag">Android WebView</span>
+                  <span class="s-tag">PWA</span>
+                </div>
+              </div>
+
+              <div class="stack-group">
+                <div class="sg-label">Protocols, Clinical &amp; Ops</div>
+                <div class="tag-wrap">
+                  <span class="s-tag">MCP (JSON-RPC 2.0)</span>
+                  <span class="s-tag">OpenFDA API</span>
+                  <span class="s-tag">Docker</span>
+                  <span class="s-tag">Railway</span>
+                  <span class="s-tag">Pytest / HTTPX</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hw-callout">
+            <h4>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Hardware Components: None
+            </h4>
+            <p><strong>100% Software-Only Solution.</strong> Runs entirely on any standard consumer laptop, PC, or Android smartphone using its built-in camera, microphone, and speaker.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="footer-left"><span>Transify 2.0</span><span>·</span><span>SEU CS SPARK 2026</span></div>
+      <span>4-Tier Edge-Native System Architecture &amp; Technology Stack</span>
+      <span class="footer-num">04 / 07</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- SLIDE 5: KEY FEATURES & WORKING PROTOTYPE GALLERY (DARK OBSIDIAN)      -->
+<!-- ====================================================================== -->
+<section class="slide slide-dark">
+  <div class="bg-grid-dark"></div>
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>05 / Key Features &amp; Working Prototype</div>
+        <h2 class="slide-title">Live Production Interface Across Desktop, Clinical Portal &amp; Bengali Mobile</h2>
+      </div>
+      <span class="header-badge badge-dark">Verified App Screenshots</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="s5-bento">
+        <!-- Column 1: Hero Home + 2-up Sign & Settings -->
+        <div class="s5-col1">
+          <div class="shot-frame">
+            <div class="shot-chrome">
+              <div class="win-dots"><span style="background:#FF5F56;"></span><span style="background:#FFBD2E;"></span><span style="background:#27C93F;"></span></div>
+              <span class="shot-chrome-tag">Unified Accessible Dashboard · 1920×1080</span>
+              <span style="width:28px;"></span>
+            </div>
+            <div class="shot-img pos-left">
+              <img src="file:///home/safin313/Downloads/transify-main/TRANSIFY_V3_RC1_4_DESKTOP_SCREENSHOTS/desktop_1920x1080_fhd_home.png" alt="Transify Unified Home Hub">
+            </div>
+            <div class="shot-cap">
+              <strong>Unified Assistive Hub</strong>
+              <span class="cap-pill">Sign · Braille · Voice · Care</span>
+            </div>
+          </div>
+
+          <div class="s5-col1-bot">
+            <div class="shot-frame">
+              <div class="shot-chrome">
+                <div class="win-dots"><span style="background:#FF5F56;"></span><span style="background:#FFBD2E;"></span><span style="background:#27C93F;"></span></div>
+                <span class="shot-chrome-tag">Live Sign Engine</span>
+                <span style="width:14px;"></span>
+              </div>
+              <div class="shot-img contain" style="background:#F7F6FB;">
+                <img src="file:///home/safin313/Downloads/transify-main/Panel/Screenshots/v2/03_sign_translator_1280px.png" alt="Live ASL and BdSL Sign Translator" style="background:#F7F6FB;">
+              </div>
+              <div class="shot-cap">
+                <strong>ASL &amp; BdSL Translator</strong>
+                <span class="cap-pill gold">ROI Box</span>
+              </div>
+            </div>
+
+            <div class="shot-frame">
+              <div class="shot-chrome">
+                <div class="win-dots"><span style="background:#FF5F56;"></span><span style="background:#FFBD2E;"></span><span style="background:#27C93F;"></span></div>
+                <span class="shot-chrome-tag">Edge Telemetry (<span class="bn">বাংলা</span>)</span>
+                <span style="width:14px;"></span>
+              </div>
+              <div class="shot-img pos-left">
+                <img src="file:///home/safin313/Downloads/transify-main/TRANSIFY_V3_RC1_4_DESKTOP_SCREENSHOTS/bn_desktop_1920x1080_fhd.png" alt="Bengali Telemetry Settings">
+              </div>
+              <div class="shot-cap">
+                <strong>Privacy &amp; Telemetry</strong>
+                <span class="cap-pill green">0 KB/s PHI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Transify Care + Feature Highlights -->
+        <div class="s5-col2">
+          <div class="shot-frame">
+            <div class="shot-chrome">
+              <div class="win-dots"><span style="background:#FF5F56;"></span><span style="background:#FFBD2E;"></span><span style="background:#27C93F;"></span></div>
+              <span class="shot-chrome-tag">Transify Care · Clinical Intake</span>
+              <span style="width:18px;"></span>
+            </div>
+            <div class="shot-img contain" style="background:#FFFFFF;">
+              <img src="file:///home/safin313/Downloads/transify-main/Panel/Screenshots/v2/care_intake_desktop_1080p.png" alt="Transify Care Symptom Intake" style="background:#FFFFFF;">
+            </div>
+            <div class="shot-cap">
+              <strong>Transify Care Triage</strong>
+              <span class="cap-pill green">999 / 16263</span>
+            </div>
+          </div>
+
+          <div class="feature-check-card">
+            <h4>Core Working Capabilities</h4>
+            <div class="fc-item"><span class="fc-dot">✓</span><span><strong>24+ Signs &amp; A–Z Fingerspelling</strong> with live word assembler &amp; BdSL toggle</span></div>
+            <div class="fc-item"><span class="fc-dot">✓</span><span><strong>6-Dot Interactive Braille Matrix</strong> + embossed OCR &amp; <span class="mono">.brf/.txt</span> export</span></div>
+            <div class="fc-item"><span class="fc-dot">✓</span><span><strong>11 WHO/DGHS Triage Rules</strong> + Dhaka outbreak alert &amp; clinician queue</span></div>
+            <div class="fc-item"><span class="fc-dot">✓</span><span><strong>Hypoglycemia Safety Lockout</strong> (&lt;70 mg/dL → <span class="mono">0.0 U</span>) + OpenFDA checks</span></div>
+            <div class="fc-item"><span class="fc-dot">✓</span><span><strong>Zero Auto-Audio &amp; WCAG AAA</strong> high-contrast dark/light/yellow themes</span></div>
+          </div>
+        </div>
+
+        <!-- Column 3: Mobile Phone Mockup -->
+        <div class="phone-col">
+          <div class="phone-bezel">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <img src="file:///home/safin313/Downloads/transify-main/Panel/Screenshots/responsive_v3/mobile_393x852_iphone_15_pro_home.png" alt="Transify Mobile Bengali UI">
+            </div>
+          </div>
+          <div class="phone-label">Mobile PWA (<span class="bn">বাংলা</span>)<div class="phone-sub">393×852 · iPhone / Android</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="footer-left"><span>Transify 2.0</span><span>·</span><span>SEU CS SPARK 2026</span></div>
+      <span>Real Production Screenshots — Zero Mockup Placeholders</span>
+      <span class="footer-num">05 / 07</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- SLIDE 6: BENCHMARKS, IMPACT & SCALABILITY (ALABASTER LIGHT)            -->
+<!-- ====================================================================== -->
+<section class="slide slide-light">
+  <div class="bg-grid-light"></div>
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>06 / Benchmarks, Real-World Impact &amp; Scalability</div>
+        <h2 class="slide-title">Audited ML Precision, Sub-45 ms Edge Latency &amp; High-Impact Scalability</h2>
+      </div>
+      <span class="header-badge badge-light">Verified Audit Metrics</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="s6-top">
+        <!-- Left Chart: Model & Test Accuracy SVG -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h3>Model &amp; Verification Benchmarks</h3>
+            <span class="chart-sub">Scale: 85% – 100%</span>
+          </div>
+          <svg viewBox="0 0 610 218" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- Vertical Gridlines for 85%, 90%, 95%, 100% (x: 235 to 545, width 310) -->
+            <line x1="235" y1="10" x2="235" y2="188" stroke="#E2DEEE" stroke-width="1"/>
+            <line x1="338.3" y1="10" x2="338.3" y2="188" stroke="#E2DEEE" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="441.6" y1="10" x2="441.6" y2="188" stroke="#E2DEEE" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="545" y1="10" x2="545" y2="188" stroke="#D3CEE3" stroke-width="1.2"/>
+
+            <text x="235" y="205" text-anchor="middle" fill="#6B6882" font-family="Inter, sans-serif" font-size="10" font-weight="600">85%</text>
+            <text x="338.3" y="205" text-anchor="middle" fill="#6B6882" font-family="Inter, sans-serif" font-size="10" font-weight="600">90%</text>
+            <text x="441.6" y="205" text-anchor="middle" fill="#6B6882" font-family="Inter, sans-serif" font-size="10" font-weight="600">95%</text>
+            <text x="545" y="205" text-anchor="middle" fill="#14111F" font-family="Inter, sans-serif" font-size="10" font-weight="700">100%</text>
+
+            <!-- Bar 1: BdSL 8-Signer LOSO = 100.0% -> width 310 -->
+            <text x="223" y="31" text-anchor="end" fill="#14111F" font-family="Inter, sans-serif" font-size="11.2" font-weight="700">BdSL 8-Signer LOSO</text>
+            <text x="223" y="44" text-anchor="end" fill="#6B6882" font-family="Inter, sans-serif" font-size="9">10 pilot signs · 1,200 samples · F1 1.00</text>
+            <rect x="235" y="20" width="310" height="24" rx="6" fill="#F0EDF8"/>
+            <rect x="235" y="20" width="310" height="24" rx="6" fill="#10B981"/>
+            <text x="554" y="36" fill="#047857" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="12.5" font-weight="800">100.0%</text>
+
+            <!-- Bar 2: Braille ExtraTrees = 99.4% -> (14.4/15)*310 = 297.6 -->
+            <text x="223" y="76" text-anchor="end" fill="#14111F" font-family="Inter, sans-serif" font-size="11.2" font-weight="700">UEB Gr.1 Braille OCR</text>
+            <text x="223" y="89" text-anchor="end" fill="#6B6882" font-family="Inter, sans-serif" font-size="9">ExtraTrees · 6-dot matrix + CLAHE IQA</text>
+            <rect x="235" y="65" width="310" height="24" rx="6" fill="#F0EDF8"/>
+            <rect x="235" y="65" width="297.6" height="24" rx="6" fill="#E5A900"/>
+            <text x="554" y="81" fill="#8A6500" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="12.5" font-weight="800">99.4%</text>
+
+            <!-- Bar 3: ASL & HaGRID Sign = 98.7% -> (13.7/15)*310 = 283.1 -->
+            <text x="223" y="121" text-anchor="end" fill="#14111F" font-family="Inter, sans-serif" font-size="11.2" font-weight="700">ASL &amp; HaGRID Sign AI</text>
+            <text x="223" y="134" text-anchor="end" fill="#6B6882" font-family="Inter, sans-serif" font-size="9">24+ classes · 3-frame consensus</text>
+            <rect x="235" y="110" width="310" height="24" rx="6" fill="#F0EDF8"/>
+            <rect x="235" y="110" width="283.1" height="24" rx="6" fill="#8338EC"/>
+            <text x="554" y="126" fill="#6D28D9" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="12.5" font-weight="800">98.7%</text>
+
+            <!-- Bar 4: Automated Test Suite = 95.6% (219/229) -> (10.6/15)*310 = 219.1 -->
+            <text x="223" y="166" text-anchor="end" fill="#14111F" font-family="Inter, sans-serif" font-size="11.2" font-weight="700">Backend &amp; Security Tests</text>
+            <text x="223" y="179" text-anchor="end" fill="#6B6882" font-family="Inter, sans-serif" font-size="9">219 / 229 passed · 100% safety/RBAC</text>
+            <rect x="235" y="155" width="310" height="24" rx="6" fill="#F0EDF8"/>
+            <rect x="235" y="155" width="219.1" height="24" rx="6" fill="#4F46E5"/>
+            <text x="554" y="171" fill="#3730A3" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="12.5" font-weight="800">95.6%</text>
+          </svg>
+        </div>
+
+        <!-- Right Chart: Edge Latency Pipeline + KPIs -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h3>Edge Latency Pipeline &amp; Audit KPIs</h3>
+            <span class="chart-sub" style="background:#E6F8F2;color:#047857;">Real-Time</span>
+          </div>
+
+          <!-- Latency Waterfall SVG -->
+          <svg viewBox="0 0 460 122" width="100%" height="122" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="16" fill="#14111F" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Local Sign Inference Budget (Target &lt; 45 ms)</text>
+            <!-- Stacked bar (0 to 45 ms -> x=0 to 390, 8.67 px/ms) -->
+            <rect x="0" y="26" width="390" height="28" rx="7" fill="#F0EDF8"/>
+            <rect x="0" y="26" width="121" height="28" rx="6" fill="#8338EC"/>
+            <rect x="123" y="26" width="130" height="28" rx="4" fill="#10B981"/>
+            <rect x="255" y="26" width="104" height="28" rx="6" fill="#FFCB05"/>
+            <text x="60.5" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">Landmarks 14ms</text>
+            <text x="188" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">Local AI &lt;15ms</text>
+            <text x="307" y="44" text-anchor="middle" fill="#1A1400" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">TTS 12ms</text>
+            <text x="398" y="44" fill="#047857" font-family="Schibsted Grotesk, Inter, sans-serif" font-size="12" font-weight="800">&lt;45 ms</text>
+
+            <!-- API latency range bar -->
+            <text x="0" y="79" fill="#14111F" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Audited REST API Response Range (ms)</text>
+            <rect x="0" y="88" width="390" height="14" rx="7" fill="#EFEBF8"/>
+            <rect x="24" y="88" width="318" height="14" rx="7" fill="url(#apiBarGrad)"/>
+            <defs>
+              <linearGradient id="apiBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#10B981"/>
+                <stop offset="100%" stop-color="#8338EC"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="95" r="5" fill="#059669" stroke="#FFFFFF" stroke-width="1.5"/>
+            <circle cx="342" cy="95" r="5" fill="#6D28D9" stroke="#FFFFFF" stroke-width="1.5"/>
+            <text x="24" y="116" text-anchor="middle" fill="#047857" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">3.9 ms min</text>
+            <text x="342" y="116" text-anchor="middle" fill="#6D28D9" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">59.2 ms max</text>
+          </svg>
+
+          <div class="kpi-trio">
+            <div class="kpi-mini">
+              <div class="k-val">102</div>
+              <div class="k-lbl">Deployed API &amp; Web Routes</div>
+            </div>
+            <div class="kpi-mini">
+              <div class="k-val">11 / 0</div>
+              <div class="k-lbl">SQLite Tables / FK Errors</div>
+            </div>
+            <div class="kpi-mini">
+              <div class="k-val">11</div>
+              <div class="k-lbl">WHO / DGHS Safety Rules</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 4 Impact & Feasibility Cards -->
+      <div class="s6-bottom">
+        <div class="impact-card cr">
+          <div class="ic-head">
+            <div class="ic-ico" style="background:#FEECEC;color:#DC2626;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <h4>Hospitals &amp; Emergency</h4>
+          </div>
+          <p>Deaf &amp; non-verbal patients convey urgent symptoms safely with direct <span class="mono">999</span> / <span class="mono">16263</span> hotlines and physician-reviewed triage queues.</p>
+          <span class="ic-metric">Physician-in-the-Loop</span>
+        </div>
+
+        <div class="impact-card gd">
+          <div class="ic-head">
+            <div class="ic-ico" style="background:#FFF6CC;color:#9A7400;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <h4>Inclusive Education</h4>
+          </div>
+          <p>Visually impaired students scan embossed Braille pages with phone cameras and hear instant audio; Deaf learners follow live EN/<span class="bn">বাংলা</span> captions.</p>
+          <span class="ic-metric">Campus &amp; Library Ready</span>
+        </div>
+
+        <div class="impact-card">
+          <div class="ic-head">
+            <div class="ic-ico" style="background:#F2EBFE;color:#8338EC;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            </div>
+            <h4>Banking &amp; Public Desks</h4>
+          </div>
+          <p>Empowers autonomous branch KYC, service inquiries, and government desk visits without waiting for scarce human interpreters.</p>
+          <span class="ic-metric">Self-Reliant Access</span>
+        </div>
+
+        <div class="impact-card em">
+          <div class="ic-head">
+            <div class="ic-ico" style="background:#E6F8F2;color:#059669;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            </div>
+            <h4>Feasible &amp; Scalable</h4>
+          </div>
+          <p>Lightweight Docker + Railway deployment with edge-native inference scales cleanly to thousands of clinics &amp; schools at minimal cloud cost.</p>
+          <span class="ic-metric">Low-Cost Deployment</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="footer-left"><span>Transify 2.0</span><span>·</span><span>SEU CS SPARK 2026</span></div>
+      <span>Sources: LOSO BdSL Eval Report, Clinical Governance Audit &amp; QA Test Summary</span>
+      <span class="footer-num">06 / 07</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- SLIDE 7: FUTURE SCOPE, EVOLUTION & CONCLUSION (DARK OBSIDIAN)          -->
+<!-- ====================================================================== -->
+<section class="slide slide-dark">
+  <div class="bg-grid-dark"></div>
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>07 / Future Scope &amp; Conclusion</div>
+        <h2 class="slide-title">Scaling Assistive AI Across Bangladesh — Roadmap 2027</h2>
+      </div>
+      <span class="header-badge badge-dark">Vision &amp; Live Demo</span>
+    </div>
+
+    <div class="slide-body">
+      <!-- Top: 4-Phase SVG Roadmap Timeline -->
+      <div class="s7-timeline-card">
+        <svg viewBox="0 0 1152 178" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:178px;">
+          <defs>
+            <linearGradient id="tlGrad" gradientUnits="userSpaceOnUse" x1="136" y1="34" x2="1016" y2="34">
+              <stop offset="0%" stop-color="#8338EC"/>
+              <stop offset="33%" stop-color="#FFCB05"/>
+              <stop offset="66%" stop-color="#10B981"/>
+              <stop offset="100%" stop-color="#38BDF8"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Main timeline track -->
+          <rect x="136" y="32" width="880" height="4" rx="2" fill="url(#tlGrad)"/>
+
+          <!-- Node 1: Q1 2027 -->
+          <circle cx="136" cy="34" r="18" fill="#14111F" stroke="#8338EC" stroke-width="3.5"/>
+          <text x="136" y="39" text-anchor="middle" fill="#D8B4FE" font-family="Schibsted Grotesk, sans-serif" font-size="13" font-weight="800">01</text>
+          <rect x="8" y="64" width="262" height="106" rx="13" fill="#231D3A" stroke="rgba(168,107,255,0.35)"/>
+          <text x="24" y="86" fill="#A86BFF" font-family="Inter, sans-serif" font-size="10" font-weight="800" letter-spacing="0.8">Q1 2027 · DATASET &amp; NLP</text>
+          <text x="24" y="106" fill="#FFFFFF" font-family="Schibsted Grotesk, sans-serif" font-size="13.5" font-weight="800">Multi-Dialect BdSL Expansion</text>
+          <text x="24" y="126" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">Scale from 10 pilot signs to 100+</text>
+          <text x="24" y="142" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">regional signs (Chattogram, Sylhet,</text>
+          <text x="24" y="158" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">Rajshahi) + sentence synthesis.</text>
+
+          <!-- Node 2: Q2 2027 -->
+          <circle cx="436" cy="34" r="18" fill="#14111F" stroke="#FFCB05" stroke-width="3.5"/>
+          <text x="436" y="39" text-anchor="middle" fill="#FFCB05" font-family="Schibsted Grotesk, sans-serif" font-size="13" font-weight="800">02</text>
+          <rect x="296" y="64" width="272" height="106" rx="13" fill="#231D3A" stroke="rgba(255,203,5,0.35)"/>
+          <text x="312" y="86" fill="#FFCB05" font-family="Inter, sans-serif" font-size="10" font-weight="800" letter-spacing="0.8">Q2 2027 · MOBILE &amp; EDGE</text>
+          <text x="312" y="106" fill="#FFFFFF" font-family="Schibsted Grotesk, sans-serif" font-size="13.5" font-weight="800">Play Store &amp; INT8 Quantization</text>
+          <text x="312" y="126" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">Offline Android/iOS releases using</text>
+          <text x="312" y="142" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">compact INT8 TFLite / ONNX models</text>
+          <text x="312" y="158" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">for zero-internet rural clinics.</text>
+
+          <!-- Node 3: Q3 2027 -->
+          <circle cx="732" cy="34" r="18" fill="#14111F" stroke="#10B981" stroke-width="3.5"/>
+          <text x="732" y="39" text-anchor="middle" fill="#6EE7B7" font-family="Schibsted Grotesk, sans-serif" font-size="13" font-weight="800">03</text>
+          <rect x="594" y="64" width="272" height="106" rx="13" fill="#231D3A" stroke="rgba(16,185,129,0.35)"/>
+          <text x="610" y="86" fill="#10B981" font-family="Inter, sans-serif" font-size="10" font-weight="800" letter-spacing="0.8">Q3 2027 · HEALTHCARE PILOT</text>
+          <text x="610" y="106" fill="#FFFFFF" font-family="Schibsted Grotesk, sans-serif" font-size="13.5" font-weight="800">Clinical &amp; DGHS Field Pilot</text>
+          <text x="610" y="126" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">Partner with local hospitals for</text>
+          <text x="610" y="142" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">FHIR-ready triage exports, Bengali</text>
+          <text x="610" y="158" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">voice intake &amp; doctor feedback.</text>
+
+          <!-- Node 4: Q4 2027 -->
+          <circle cx="1016" cy="34" r="18" fill="#14111F" stroke="#38BDF8" stroke-width="3.5"/>
+          <text x="1016" y="39" text-anchor="middle" fill="#7DD3FC" font-family="Schibsted Grotesk, sans-serif" font-size="13" font-weight="800">04</text>
+          <rect x="892" y="64" width="252" height="106" rx="13" fill="#231D3A" stroke="rgba(56,189,248,0.35)"/>
+          <text x="908" y="86" fill="#38BDF8" font-family="Inter, sans-serif" font-size="10" font-weight="800" letter-spacing="0.8">Q4 2027 · TACTILE ECOSYSTEM</text>
+          <text x="908" y="106" fill="#FFFFFF" font-family="Schibsted Grotesk, sans-serif" font-size="13.5" font-weight="800">Smart Tactile Hardware APIs</text>
+          <text x="908" y="126" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">Open Bluetooth / WebHID bridges</text>
+          <text x="908" y="142" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">for affordable refreshable Braille</text>
+          <text x="908" y="158" fill="#C4C0DC" font-family="Inter, sans-serif" font-size="10.8">slates &amp; haptic alert wearables.</text>
+        </svg>
+      </div>
+
+      <!-- Middle: Verifiable New Milestones + Conclusion Quote -->
+      <div class="s7-mid">
+        <div class="s7-card">
+          <div class="s7-card-eyebrow">Verifiable New Engineering Milestones (Transify 2.0 / 3.0)</div>
+          <h3>Substantial Upgrades Built &amp; Audited</h3>
+          <div class="evo-grid">
+            <div class="evo-item"><span class="evo-dot"></span><span><strong>Transify Care CDSS:</strong> 11 deterministic WHO/DGHS triage rules + Clinician Review Portal</span></div>
+            <div class="evo-item"><span class="evo-dot"></span><span><strong>8-Signer LOSO BdSL:</strong> 1,200-sample cross-signer generalization audit (100% pilot F1)</span></div>
+            <div class="evo-item"><span class="evo-dot"></span><span><strong>ChronicCare Safety:</strong> &lt;70 mg/dL insulin lockout (0.0&nbsp;U) + OpenFDA interaction checks</span></div>
+            <div class="evo-item"><span class="evo-dot"></span><span><strong>MCP JSON-RPC 2.0:</strong> 98% Decision Gateway with offline semantic AI disambiguation</span></div>
+            <div class="evo-item"><span class="evo-dot"></span><span><strong>Bilingual <span class="bn">বাংলা</span> UI:</strong> Full i18n, WCAG 2.1 AAA high-contrast &amp; Zero Auto-Audio invariant</span></div>
+            <div class="evo-item"><span class="evo-dot"></span><span><strong>Production Hardening:</strong> Argon2id, CSP/HSTS, Android wrapper &amp; 102 live routes</span></div>
+          </div>
+        </div>
+
+        <div class="s7-card highlight">
+          <div class="s7-card-eyebrow">Conclusion &amp; Core Conviction</div>
+          <p class="s7-quote">“Accessibility shouldn’t cost <em>$500</em> in hardware or surrender personal privacy to the cloud.<br><br>Transify 2.0 proves that <em>clinical-grade, bilingual assistive AI</em> can run live in every pocket today.”</p>
+        </div>
+      </div>
+
+      <!-- Bottom Closing Banner -->
+      <div class="s7-closing">
+        <div class="closing-brand">
+          <div class="closing-logo">
+            <img src="file:///home/safin313/Downloads/transify-main/src/frontend/static/photos/alpha-nexus-logo.jpg" alt="Team Alpha Nexus">
+          </div>
+          <div>
+            <strong>Team Alpha Nexus · Southeast University</strong>
+            <span>Saharia Hassan Safin &amp; Md. Abrar Afick Saad</span>
+          </div>
+        </div>
+        <div class="closing-links">
+          <div><strong>Live:</strong> https://transify20-production.up.railway.app</div>
+          <div><strong>Repos:</strong> Safin313-REBORN/Transify_2.0 &nbsp;·&nbsp; Abrarafick/Transify-App</div>
+        </div>
+        <div class="cta-pill">Ready for Live Demo &amp; Q&amp;A</div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="footer-left"><span>Transify 2.0</span><span>·</span><span>SEU CS SPARK 2026</span></div>
+      <span>Thank You — Questions &amp; Technical Verification Welcome</span>
+      <span class="footer-num">07 / 07</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

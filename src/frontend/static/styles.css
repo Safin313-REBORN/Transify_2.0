@@ -15448,7 +15448,11 @@ body[data-theme="light"] {
   body:has(#view-voice.active) #floating-chat-btn,
   body:has(#view-care.active) #floating-chat-btn,
   body:has(#view-chat.active) #floating-chat-btn,
-  #floating-quick-actions {
+  body:has(#view-sign.active) #floating-quick-actions,
+  body:has(#view-braille.active) #floating-quick-actions,
+  body:has(#view-voice.active) #floating-quick-actions,
+  body:has(#view-care.active) #floating-quick-actions,
+  body:has(#view-chat.active) #floating-quick-actions {
     display: none !important;
   }
 }
